@@ -29,8 +29,9 @@ button,.btn{font:inherit;font-weight:800;display:inline-block;padding:11px 16px;
 button:disabled{opacity:.45;cursor:default}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
 .opts button{background:#14663a;margin:0;overflow-wrap:anywhere}
-.opts button.sel{background:#e0b44c;color:#3b0a0d;outline:4px solid #3b0a0d}
-.opts button.right{background:#1f9d4c;color:#fff;outline:5px solid #e0b44c;opacity:1}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.nums button{margin:0;background:#14663a;padding:9px 0}
+.nums button.sel,.opts button.sel{background:#e0b44c;color:#3b0a0d;outline:4px solid #3b0a0d}
+.nums button.right,.opts button.right{background:#1f9d4c;color:#fff;outline:5px solid #e0b44c;opacity:1}
 .av{position:relative;display:inline-block;width:var(--s,72px);height:var(--s,72px);margin-top:calc(var(--s,72px)*.28);vertical-align:middle}
 .av img{width:100%;height:100%;border-radius:50%;border:3px solid #e0b44c;display:block;background:#eee}
 .av svg{position:absolute;width:92%;left:8%;top:-36%;transform:rotate(9deg);pointer-events:none}
@@ -54,7 +55,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="home">
   <form class="card" id="joinForm">
     <h2>Join the party</h2>
-    <input id="name" maxlength="20" placeholder="Your name" autocomplete="off">
+    <p>Pick your name</p><div class="opts" id="names"></div>
     <div id="preview"></div>
     <label class="btn green" for="photo">Take photo</label>
     <input type="file" id="photo" accept="image/*" capture="user" hidden>
@@ -96,9 +97,10 @@ function avatar(src,size){const a=h("span",{className:"av",innerHTML:HAT});a.sty
 for(let i=0;i<18;i++)$("lights").append(h("i"));
 for(let i=0;i<35;i++){const s=h("i",{className:"snow"});s.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s;scale:${.4+Math.random()}`;document.body.append(s)}
 
-let uid,offset=0,mode="home",players={},state={phase:"lobby"},scores={},chat={},frozen={},settings={},banned=false,answers={},mine=null,quiz=null,stopAns,stopMine,watched;
+let uid,offset=0,mode="home",players={},state={phase:"lobby"},scores={},chat={},frozen={},settings={},banned=false,answers={},mine=null,quiz=null,roster={},myKey=null,chosenName=null,draft="",stopAns,stopMine,watched;
 const now=()=>Date.now()+offset;
 const total=id=>Object.values(scores[id]||{}).reduce((a,b)=>a+b,0);
+const keyOf=name=>Object.keys(roster).find(k=>roster[k].name.toLowerCase()===String(name||"").trim().toLowerCase());
 const ranked=()=>Object.keys(players).sort((a,b)=>total(b)-total(a)||players[a].name.localeCompare(players[b].name));
 const isOpen=()=>state.phase==="open"||(state.phase==="closing"&&now()<state.lockAt);
 
@@ -110,18 +112,24 @@ function shrink(file,max,square){return new Promise((ok,no)=>{const img=new Imag
   if(square){const s=Math.min(img.width,img.height);c.width=c.height=max;c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,max,max)}
   else{const k=Math.min(1,max/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height)}
   URL.revokeObjectURL(img.src);ok(c.toDataURL("image/jpeg",.7))};img.onerror=no;img.src=URL.createObjectURL(file)})}
-$("joinForm").onsubmit=e=>{e.preventDefault();const name=$("name").value.trim();
+$("joinForm").onsubmit=e=>{e.preventDefault();
   if(!uid)return toast("Still connecting, try again");
-  if(!name||!photo)return toast("Add your name and a photo first");
-  if(Object.entries(players).some(([id,p])=>id!==uid&&p.name.toLowerCase()===name.toLowerCase()))return toast("Someone already has that name");
-  safe(set(R("players/"+uid),{name,photo}))};
+  if(!chosenName||!roster[chosenName]||!photo)return toast("Pick your name and take a photo first");
+  safe(set(R("players/"+chosenName),{name:roster[chosenName].name,photo,uid}))};
+function renderNames(){
+  if(players[chosenName])chosenName=null;
+  const free=Object.entries(roster).filter(([k,p])=>!p.host&&!players[k]);
+  $("names").replaceChildren(...free.map(([k,p])=>btn(p.name,()=>{chosenName=k;renderNames()},k===chosenName?"sel":"")),free.length?"":h("p",{textContent:"No names free yet. Ask the quiz master."}));
+}
 
 /* ---------- player and big screen ---------- */
 function render(){
-  const me=players[uid], playing=mode==="home"&&me&&!banned;
+  myKey=Object.keys(players).find(k=>players[k].uid===uid)||null;
+  const playing=mode==="home"&&myKey&&!banned;
   $("home").hidden=mode!=="home"||playing||banned;
+  renderNames();watchAnswers();
   $("chat").hidden=!(playing||mode==="host");
-  const off=!!(frozen[uid]||settings.chatOff)&&mode!=="host";
+  const off=!!(frozen[myKey]||settings.chatOff)&&mode!=="host";
   $("chatText").disabled=$("chatForm").lastChild.disabled=off;
   $("chatText").placeholder=off?"Chat is paused":"Say something festive";
   if(banned&&mode==="home")$("stage").replaceChildren(h("div",{className:"card"},h("h2",{textContent:"You have been removed by the quiz master"})));
@@ -130,57 +138,101 @@ function render(){
   renderBoard();
   if(mode==="host")renderHost();
 }
-function choicesFor(q){return q.type==="mc"?(q.choices||[]).map((t,i)=>({key:String(i),label:t})):Object.entries(players).map(([id,p])=>({key:id,label:p.name,photo:p.photo}))}
-const label=(q,key)=>String(key||"").split(",").filter(Boolean).map(k=>choicesFor(q).find(c=>c.key===k)?.label||"?").join(" and ");
-let picks=[],picksFor="";
+const listy=t=>t==="mc"||t==="rather";
+function choicesFor(q){return listy(q.type)?(q.choices||[]).map((t,i)=>({key:String(i),label:t})):Object.entries(roster).map(([k,p])=>({key:k,label:p.name,photo:players[k]?.photo||p.photo}))}
+function label(q,v){
+  if(q.type==="text")return v||"";
+  if(q.type==="numbers")return String(v||"").split(",").map((n,i)=>`${i+1}: ${n||"-"}`).join(", ");
+  return String(v||"").split(",").filter(Boolean).map(k=>choicesFor(q).find(c=>c.key===k)?.label||"?").join(" and ");
+}
+const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"").replace(/^the/,"");
+function close1(a,b){if(a===b)return true;if(b.length<6||Math.abs(a.length-b.length)>1)return false;let i=0;while(a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)}
+function points(type,a,c){
+  if(!a||!c)return 0;
+  if(type==="numbers"){const x=a.split(",");return c.split(",").filter((n,i)=>n!==""&&x[i]===n).length*100}
+  if(type==="match")return a.split(",").filter(k=>c.split(",").includes(k)).length*50;
+  if(type==="text")return c.split("|").some(t=>close1(norm(a),norm(t)))?100:0;
+  return a===c?100:0;
+}
+let picks=[],picksFor="",drawn="";
 function renderStage(){
   const s=state,out=[];
-  if(mode==="home")out.push(h("div",{},avatar(players[uid].photo,64),h("div",{textContent:`${players[uid].name}: ${total(uid)} points`})));
-  if(frozen[uid])out.push(h("div",{className:"card",textContent:"You are frozen. You can't answer or chat until the quiz master thaws you."}));
+  if(picksFor!==s.qid){picksFor=s.qid;picks=[];draft=""}
+  const sig=[s.qid,s.phase,!!frozen[myKey],mode].join();
+  if(document.activeElement?.id==="typed"&&sig===drawn)return;
+  const typing=document.activeElement?.id==="typed";drawn=sig;
+  if(mode==="home")out.push(h("div",{},avatar(players[myKey].photo,64),h("div",{textContent:`${players[myKey].name}: ${total(myKey)} points`})));
+  if(frozen[myKey])out.push(h("div",{className:"card",textContent:"You are frozen. You can't answer or chat until the quiz master thaws you."}));
   if(s.phase==="lobby")out.push(h("div",{className:"card"},h("h2",{textContent:`In the lobby (${Object.keys(players).length})`}),people()));
   else if(s.phase==="intro")out.push(h("div",{className:"card"},h("h2",{textContent:s.round}),h("p",{textContent:"Get ready for the next round"})));
   else if(s.phase==="final")out.push(h("div",{className:"card"},h("h2",{textContent:"Final results"}),h("div",{className:"people"},ranked().slice(0,3).map((id,i)=>h("div",{className:"person"},h("h2",{textContent:["1st","2nd","3rd"][i]}),avatar(players[id].photo,i?70:100),h("div",{textContent:`${players[id].name} ${total(id)}`}))))));
   else{
-    if(picksFor!==s.qid){picksFor=s.qid;picks=[]}
-    const chosen=picks.length||!mine?picks:mine.split(","), need=s.type==="match"?2:1;
-    const card=h("div",{className:"card"},h("small",{textContent:`${s.round}, question ${s.num} of ${s.total}`}),h("h2",{textContent:s.text}),
+    const locked=mode!=="home"||!isOpen()||!!frozen[myKey],reveal=s.phase==="reveal";
+    const subjectMe=s.type==="rather"&&keyOf(s.subject)===myKey&&mode==="home";
+    const card=h("div",{className:"card"},h("small",{textContent:`${s.round}, question ${s.num} of ${s.total}`}),
+      h("h2",{textContent:s.type==="rather"?(subjectMe?"Your turn: would you rather...":`${s.subject}, would you rather...`):s.text}),
+      s.type==="rather"&&h("p",{textContent:subjectMe?"Pick your honest answer":`Guess what ${s.subject} will pick`}),
       s.img&&h("img",{className:"pic",src:s.img,alt:""}),
       s.phase==="closing"&&h("div",{className:"count",id:"count"}),
-      s.phase==="locked"&&h("h3",{textContent:"Answers are locked"}),
-      need===2&&h("p",{textContent:"Pick TWO people"}),
-      h("div",{className:"opts"},choicesFor(s).map(c=>{
-        const right=s.phase==="reveal"&&String(s.correct||"").split(",").includes(c.key);
+      s.phase==="locked"&&h("h3",{textContent:"Answers are locked"}));
+    if(s.type==="numbers"){
+      const cur=mine?mine.split(","):[],right=String(s.correct||"").split(",");
+      (s.items||[]).forEach((t,i)=>card.append(h("div",{className:"q"},h("b",{textContent:`${i+1}. ${t}`}),h("div",{className:"nums"},[0,1,2,3,4,5,6,7,8,9].map(n=>{
+        const b=btn(String(n),()=>{if(!isOpen())return;const a=(mine||"").split(",");while(a.length<s.items.length)a.push("");a[i]=String(n);mine=a.join(",");safe(set(R(`answers/${s.qid}/${myKey}`),mine));render()},reveal&&right[i]===String(n)?"right":cur[i]===String(n)?"sel":"");
+        b.disabled=locked;return b})))));
+    }else if(s.type==="text"){
+      const i=h("input",{id:"typed",maxLength:60,placeholder:"Type your answer",autocomplete:"off",value:draft||mine||"",disabled:locked,
+        oninput:e=>{draft=e.target.value;if(isOpen())safe(set(R(`answers/${s.qid}/${myKey}`),draft))}});
+      if(mode==="home")card.append(i,h("p",{textContent:"Saves as you type"}));
+    }else{
+      const need=s.type==="match"?2:1,chosen=picks.length||!mine?picks:mine.split(",");
+      if(need===2)card.append(h("p",{textContent:"Pick TWO people (50 points each)"}));
+      card.append(h("div",{className:"opts"},choicesFor(s).map(c=>{
+        const right=reveal&&String(s.correct||"").split(",").includes(c.key);
         const b=btn("",()=>pick(c.key,need),(right?"right":chosen.includes(c.key)?"sel":""));
         b.append(c.photo?avatar(c.photo,48):"",h("div",{textContent:c.label}));
-        b.disabled=mode!=="home"||!isOpen()||!!frozen[uid];return b})));
-    if(s.phase==="reveal"){
-      card.append(h("h3",{textContent:"Answer: "+(label(s,s.correct)||"not set")}));
-      if(mode==="home")card.append(h("h2",{textContent:scores[uid]?.[s.qid]?"Correct! +100 points":"No points this time"}));
-    }else if(mine&&mode==="home")card.append(h("p",{textContent:"Answer saved: "+label(s,mine)}));
+        b.disabled=locked;return b})));
+    }
+    if(reveal){
+      if(s.type!=="numbers")card.append(h("h3",{textContent:"Answer: "+(s.type==="text"?String(s.correct).split("|")[0]:label(s,s.correct)||"not set")}));
+      if(mode==="home"&&!subjectMe){const p=scores[myKey]?.[s.qid]||0;card.append(h("h2",{textContent:p?`+${p} points`:"No points this time"}))}
+    }else if(mine&&mode==="home"&&!["numbers","text"].includes(s.type))card.append(h("p",{textContent:"Answer saved: "+label(s,mine)}));
     out.push(card);
   }
-  $("stage").replaceChildren(...out);tick();
+  $("stage").replaceChildren(...out);
+  if(typing&&$("typed")&&!$("typed").disabled)$("typed").focus();
+  tick();
 }
 function pick(key,need){
   if(!isOpen())return;
   const cur=mine&&!picks.length?mine.split(","):picks;
   picks=need===1?[key]:cur.includes(key)?cur.filter(k=>k!==key):[...cur,key].slice(-2);
-  if(picks.length===need)safe(set(R(`answers/${state.qid}/${uid}`),[...picks].sort().join(",")));
+  if(picks.length===need)safe(set(R(`answers/${state.qid}/${myKey}`),[...picks].sort().join(",")));
   render();
 }
 function people(){return h("div",{className:"people"},Object.entries(players).map(([id,p])=>h("div",{className:"person"+(frozen[id]?" ice":"")},avatar(p.photo),h("div",{textContent:p.name}))))}
 function renderBoard(){
-  const show=mode==="host"||((mode==="screen"||players[uid])&&!banned&&(state.board||state.phase==="final"));
+  const show=mode==="host"||((mode==="screen"||myKey)&&!banned&&(state.board||state.phase==="final"));
   $("board").replaceChildren(...(show?[h("div",{className:"card"},h("h2",{textContent:"Leaderboard"}),ranked().map((id,i)=>h("div",{className:"row"},h("span",{textContent:i+1+"."}),avatar(players[id].photo,38),h("span",{textContent:players[id].name+(frozen[id]?" (frozen)":"")}),h("b",{textContent:total(id)}),
     mode==="host"&&[btn("+100",()=>adjust(id,100),"small green"),btn("-100",()=>adjust(id,-100),"small gold"),btn(frozen[id]?"Thaw":"Freeze",()=>safe(set(R("frozen/"+id),frozen[id]?null:true)),"small"),btn("Kick",()=>kick(id),"small")])))]:[]));
 }
 const adjust=(id,n)=>safe(set(R(`scores/${id}/manual`),(scores[id]?.manual||0)+n));
-function kick(id){if(confirm(`Remove ${players[id].name}?`))safe(update(ref(db),{["banned/"+id]:true,["players/"+id]:null,["scores/"+id]:null,["frozen/"+id]:null}))}
+function kick(k){if(confirm(`Remove ${players[k].name} and ban that phone?`))safe(update(ref(db),{["banned/"+players[k].uid]:true,["players/"+k]:null,["scores/"+k]:null,["frozen/"+k]:null}))}
+
+function peoplePanel(){
+  return h("div",{className:"card"},h("h2",{textContent:"People"}),h("p",{textContent:"Reset frees a name so it can be picked again. The score is kept."}),
+    Object.entries(roster).map(([k,p])=>h("div",{className:"row"},h("span",{textContent:p.name+(p.host?" (host)":players[k]?" (joined)":" (not joined)")}),h("b",{},
+      h("label",{className:"btn small gold"},p.photo?"Change photo":"Add photo",h("input",{type:"file",accept:"image/*",hidden:true,onchange:e=>shrink(e.target.files[0],200,true).then(d=>safe(set(R(`roster/${k}/photo`),d)),()=>toast("Couldn't read that photo"))})),
+      players[k]&&btn("Reset",()=>safe(set(R("players/"+k),null)),"small"),
+      !p.host&&btn("Remove",()=>{if(confirm(`Remove ${p.name} from the list?`))safe(update(ref(db),{["roster/"+k]:null,["players/"+k]:null,["scores/"+k]:null,["frozen/"+k]:null}))},"small")))),
+    btn("Add a name",()=>{const n=(prompt("Name")||"").trim().slice(0,20);if(!n)return;if(keyOf(n))return toast("That name is already there");safe(set(push(R("roster")),{name:n}))},"green"),
+    btn("Unban everyone",()=>safe(set(R("banned"),null)),"gold"));
+}
 
 /* ---------- chat ---------- */
-$("chatForm").onsubmit=e=>{e.preventDefault();const text=$("chatText").value.trim();if(!text)return;$("chatText").value="";safe(set(push(R("chat")),{uid,text,ts:serverTimestamp()}))};
+$("chatForm").onsubmit=e=>{e.preventDefault();const text=$("chatText").value.trim();if(!text)return;$("chatText").value="";safe(set(push(R("chat")),{uid,pid:mode==="host"?"host":myKey,text,ts:serverTimestamp()}))};
 function renderChat(){
-  $("chatLog").replaceChildren(...Object.entries(chat).sort((a,b)=>a[1].ts-b[1].ts).slice(-60).map(([k,m])=>h("div",{className:"line"},players[m.uid]?avatar(players[m.uid].photo,26):null,h("span",{className:"txt"},h("b",{textContent:(players[m.uid]?.name||"Quiz master")+": "}),m.text),mode==="host"&&btn("Delete",()=>safe(remove(R("chat/"+k))),"small"))));
+  $("chatLog").replaceChildren(...Object.entries(chat).sort((a,b)=>a[1].ts-b[1].ts).slice(-60).map(([k,m])=>h("div",{className:"line"},players[m.pid]?avatar(players[m.pid].photo,26):null,h("span",{className:"txt"},h("b",{textContent:(players[m.pid]?.name||(m.pid==="host"?"Quiz master":"Guest"))+": "}),m.text),mode==="host"&&btn("Delete",()=>safe(remove(R("chat/"+k))),"small"))));
   $("chatLog").scrollTop=$("chatLog").scrollHeight;
 }
 
@@ -197,64 +249,79 @@ $("hostBtn").onclick=async()=>{
   if(!uid)return toast("Still connecting, try again");
   const code=prompt("Quiz master passcode");if(!code)return;
   try{await set(R("admins/"+uid),code)}catch{return toast("Wrong passcode (or the database rules aren't published)")}
-  quiz=await loadQuiz()||sample();mode="host";watched=null;watchAnswers();render();renderChat()};
+  quiz=await loadQuiz()||sample();mode="host";
+  if(!(await get(R("roster"))).val())await set(R("roster"),Object.fromEntries(["Orkid","Bruk","Huseyin","Keinan","Harvey"].map((name,i)=>["p"+i,i?{name}:{name,host:true}])));
+  watched=null;render();renderChat()};
 $("screenBtn").onclick=()=>{mode="screen";render()};
 
 function watchAnswers(){
-  const q=state.qid||"";
-  if(watched===q+mode)return;watched=q+mode;
+  const q=state.qid||"",w=[q,mode,myKey].join();
+  if(watched===w)return;watched=w;
   stopAns?.();stopMine?.();stopAns=stopMine=null;answers={};mine=null;picks=[];
   if(!q||!uid)return;
   if(mode==="host")stopAns=onValue(R("answers/"+q),s=>{answers=s.val()||{};render()});
-  else stopMine=onValue(R(`answers/${q}/${uid}`),s=>{mine=s.val();picks=[];render()});
+  else if(myKey)stopMine=onValue(R(`answers/${q}/${myKey}`),s=>{mine=s.val();picks=[];render()});
 }
 const findQ=()=>{for(const [r,round] of (quiz||[]).entries()){const i=round.questions.findIndex(q=>q.id===state.qid);if(i>=0)return{r,i,round,q:round.questions[i]}}};
 let override={};
 function correctFor(q){
   if(q.id in override)return override[q.id];
+  if(q.type==="numbers")return q.items.map(x=>x.a).join(",");
+  if(q.type==="text")return q.correct||"";
   if(q.type==="mc")return String((+q.correct||1)-1);
-  const names=String(q.correct||"").split(",").map(n=>n.trim().toLowerCase()).filter(Boolean);
-  return names.map(n=>Object.keys(players).find(id=>players[id].name.toLowerCase()===n)).filter(Boolean).sort().join(",");
+  if(q.type==="rather")return answers[keyOf(q.subject)]||"";
+  return String(q.correct||"").split(",").map(keyOf).filter(Boolean).sort().join(",");
 }
 const setState=s=>safe(set(R("state"),s));
 function openQ(r,i){const round=quiz[r],q=round.questions[i];delete override[q.id];
-  safe(remove(R("answers/"+q.id)).then(()=>set(R("state"),{phase:"open",qid:q.id,round:round.title,num:i+1,total:round.questions.length,type:q.type,text:q.text||"",choices:q.type==="mc"?q.choices:null,img:q.img||null})))}
+  if(q.type==="numbers"&&!q.items?.length)return toast("Add the number questions first");
+  if(q.type==="rather"&&!keyOf(q.subject))return toast("Set whose question this is");
+  safe(remove(R("answers/"+q.id)).then(()=>set(R("state"),{phase:"open",qid:q.id,round:round.title,num:i+1,total:round.questions.length,type:q.type,text:q.text||"",subject:q.subject||null,
+    choices:listy(q.type)?q.choices:null,items:q.type==="numbers"?[q.items[0].q]:null,img:q.img||null})))}
 function startRound(r){if(!quiz[r].questions.length)return toast("That round has no questions");setState({phase:"intro",round:quiz[r].title,r})}
 async function reveal(){
-  const f=findQ();if(!f)return;const c=correctFor(f.q),need=f.q.type==="match"?2:1;
-  if(c.split(",").filter(Boolean).length!==need)return toast(`Tap the correct answer (${need}) below first`);
-  try{const a=(await get(R("answers/"+state.qid))).val()||{},u={"state/phase":"reveal","state/correct":c};
-    for(const id in players)u[`scores/${id}/${state.qid}`]=a[id]===c?100:null;
+  const f=findQ();if(!f)return;const t=f.q.type;
+  try{const a=(await get(R("answers/"+state.qid))).val()||{};answers=a;
+    let c=correctFor(f.q);if(t==="numbers")c=c.split(",").slice(0,state.items.length).join(",");
+    if(!c)return toast(t==="rather"?"They haven't answered. Tap their answer below.":"Tap the correct answer below first");
+    const u={"state/phase":"reveal","state/correct":c},sub=t==="rather"?keyOf(f.q.subject):null;
+    for(const id in players)u[`scores/${id}/${state.qid}`]=id===sub?null:points(t,a[id],c)||null;
     await update(ref(db),u)}catch(e){console.error(e);toast("Couldn't reveal")}
 }
 function renderHost(){
   if($("editor").childElementCount){$("host").replaceChildren();return}
   const s=state,f=findQ(),out=[];
-  const bar=h("div",{className:"card"},h("h2",{textContent:"Quiz master"}),
+  out.push(h("div",{className:"card"},h("h2",{textContent:"Quiz master"}),
     btn(s.board?"Hide leaderboard":"Show leaderboard",()=>safe(set(R("state/board"),!s.board)),"gold"),
     btn(settings.chatOff?"Turn chat on":"Turn chat off",()=>safe(set(R("settings/chatOff"),!settings.chatOff)),"gold"),
     btn("Edit questions",()=>{renderEditor();renderHost()},"green"),
     btn("Lobby",()=>setState({phase:"lobby"}),"green"),
     btn("Final results",()=>setState({phase:"final"}),"green"),
-    btn("New game",()=>{if(confirm("Delete all players, scores and chat?"))safe(update(ref(db),{players:null,answers:null,scores:null,chat:null,frozen:null,banned:null,state:{phase:"lobby"}}))}),
-    h("p",{textContent:`${Object.keys(players).length} players joined`}));
-  out.push(bar);
+    btn("New game",()=>{if(confirm("Delete all joined players, scores and chat? The name list stays."))safe(update(ref(db),{players:null,answers:null,scores:null,chat:null,frozen:null,banned:null,state:{phase:"lobby"}}))}),
+    h("p",{textContent:`${Object.keys(players).length} players joined`})));
   if(s.phase==="intro"&&quiz[s.r])out.push(h("div",{className:"card"},h("h3",{textContent:s.round+" is ready"}),btn("Start question 1",()=>openQ(s.r,0),"green")));
   if(f&&["open","closing","locked","reveal"].includes(s.phase)){
-    const c=correctFor(f.q).split(","),need=f.q.type==="match"?2:1,count=Object.keys(answers).filter(id=>players[id]).length;
-    out.push(h("div",{className:"card"},h("small",{textContent:`${f.round.title}, question ${f.i+1} of ${f.round.questions.length} (${s.phase})`}),h("h3",{textContent:f.q.text}),
-      f.q.img&&h("img",{className:"pic",src:f.q.img,alt:""}),
-      h("p",{textContent:`Correct answer (tap to change; keep this screen private)`}),
-      h("div",{className:"opts"},choicesFor(s).map(o=>btn(o.label,()=>{let n=c.filter(Boolean);n=need===1?[o.key]:n.includes(o.key)?n.filter(k=>k!==o.key):[...n,o.key].slice(-2);override[f.q.id]=n.sort().join(",");if(s.phase==="reveal")reveal();else render()},c.includes(o.key)?"right":""))),
-      s.phase==="closing"&&h("div",{className:"count",id:"count"}),
-      h("p",{textContent:`${count} of ${Object.keys(players).length} answered`}),
-      Object.keys(players).map(id=>h("div",{className:"row"},h("span",{textContent:players[id].name}),h("b",{textContent:answers[id]?label(s,answers[id]):"waiting"}))),
-      s.phase==="open"&&btn("Lock in answers",()=>safe(update(R("state"),{phase:"closing",lockAt:Math.round(now())+5000}))),
-      (s.phase==="locked"||s.phase==="open"||s.phase==="closing")&&btn("Show answers",reveal,"gold"),
-      f.i>0&&btn("Previous question",()=>openQ(f.r,f.i-1),"green"),
-      f.i<f.round.questions.length-1?btn("Next question",()=>openQ(f.r,f.i+1),"green"):h("p",{textContent:"Last question of this round. Pick the next round below."})));
+    const q=f.q,c=correctFor(q),sub=q.type==="rather"?keyOf(q.subject):null,ids=Object.keys(players).filter(id=>id!==sub);
+    const card=h("div",{className:"card"},h("small",{textContent:`${f.round.title}, question ${f.i+1} of ${f.round.questions.length} (${s.phase})`}),
+      h("h3",{textContent:q.type==="rather"?`${q.subject}: would you rather...`:q.text}),q.img&&h("img",{className:"pic",src:q.img,alt:""}));
+    if(q.type==="numbers")card.append(...q.items.slice(0,(s.items||[]).length).map((x,i)=>h("p",{textContent:`${i+1}. ${x.q} (answer ${x.a})`})));
+    else if(q.type==="text")card.append(h("p",{textContent:"Accepted: "+c.split("|").join(" / ")}));
+    else{
+      const need=q.type==="match"?2:1,cur=c.split(",");
+      card.append(h("p",{textContent:(sub?`${q.subject}'s answer`:"Correct answer")+" (tap to change; keep this screen private)"}),
+        h("div",{className:"opts"},choicesFor(s).map(o=>btn(o.label,()=>{let n=cur.filter(Boolean);n=need===1?[o.key]:n.includes(o.key)?n.filter(k=>k!==o.key):[...n,o.key].slice(-2);override[q.id]=n.sort().join(",");if(s.phase==="reveal")reveal();else render()},cur.includes(o.key)?"right":""))));
+    }
+    card.append(s.phase==="closing"?h("div",{className:"count",id:"count"}):"",
+      h("p",{textContent:`${ids.filter(id=>answers[id]).length} of ${ids.length} answered`}),
+      ...ids.map(id=>h("div",{className:"row"},h("span",{textContent:players[id].name}),h("b",{textContent:answers[id]?label(s,answers[id])+(q.type==="text"?(points("text",answers[id],c)?" (right)":" (wrong)"):""):"waiting"}))));
+    if(q.type==="numbers"&&s.phase==="open"&&s.items.length<q.items.length)card.append(btn("Next question",()=>safe(set(R("state/items"),q.items.slice(0,s.items.length+1).map(x=>x.q))),"green"));
+    if(s.phase==="open")card.append(btn("Lock in answers",()=>safe(update(R("state"),{phase:"closing",lockAt:Math.round(now())+5000}))));
+    if(s.phase!=="reveal")card.append(btn("Show answers",reveal,"gold"));
+    if(f.i>0)card.append(btn("Previous question",()=>openQ(f.r,f.i-1),"green"));
+    if(f.i<f.round.questions.length-1)card.append(btn("Next question",()=>openQ(f.r,f.i+1),"green"));
+    out.push(card);
   }
-  out.push(h("div",{className:"card"},h("h2",{textContent:"Choose a round"}),quiz.map((r,i)=>h("div",{className:"row"},h("span",{textContent:`${r.title} (${r.questions.length})`}),h("b",{},btn("Start",()=>startRound(i),"green"))))));
+  out.push(h("div",{className:"card"},h("h2",{textContent:"Choose a round"}),quiz.map((r,i)=>h("div",{className:"row"},h("span",{textContent:`${r.title} (${r.questions.length})`}),h("b",{},btn("Start",()=>startRound(i),"green"))))),peoplePanel());
   $("host").replaceChildren(...out);tick();
 }
 
@@ -270,10 +337,16 @@ function renderEditor(){
     h("p",{textContent:"Load a backup:"}),file,
     quiz.map((r,ri)=>h("div",{className:"q"},h("h3",{textContent:"Round "+(ri+1)}),field("input",r.title,v=>r.title=v),
       r.questions.map((q,qi)=>{
-        const type=h("select",{onchange:e=>{q.type=e.target.value;q.correct="";q.choices=q.type==="mc"?["","","",""]:null;again()}},[["mc","Multiple choice"],["players","Choices are the players (pick one)"],["match","Match two players to a picture or clue"]].map(([v,t])=>h("option",{value:v,textContent:t})));type.value=q.type;
-        return h("div",{className:"q"},h("b",{textContent:"Question "+(qi+1)}),type,field("textarea",q.text,v=>q.text=v,{placeholder:"Question"}),
-          q.type==="mc"?[field("textarea",(q.choices||[]).join("\n"),v=>q.choices=v.split("\n").map(x=>x.trim()).filter(Boolean),{rows:4,placeholder:"One choice per line"}),h("small",{textContent:"Number of the correct choice"}),field("input",q.correct,v=>q.correct=v,{type:"number",min:1})]
-          :field("input",q.correct,v=>q.correct=v,{placeholder:q.type==="match"?"Correct names, e.g. Sam, Alex":"Correct name (or choose on the night)"}),
+        const type=h("select",{onchange:e=>{q.type=e.target.value;q.correct="";q.choices=q.type==="mc"?["","","",""]:q.type==="rather"?["",""]:null;q.items=q.type==="numbers"?[]:null;again()}},
+          [["mc","Multiple choice"],["text","Typed answer"],["numbers","Number round (all on one page)"],["players","Guess who (pick one person)"],["match","Pick two people"],["rather","Would you rather"]].map(([v,t])=>h("option",{value:v,textContent:t})));type.value=q.type;
+        const lines=(rows,ph,val,fn)=>field("textarea",val,fn,{rows,placeholder:ph});
+        const clean=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
+        let extra;
+        if(q.type==="numbers")extra=lines(10,"One per line:  question | answer",(q.items||[]).map(x=>`${x.q} | ${x.a}`).join("\n"),v=>q.items=clean(v).map(l=>{const [a,b]=l.split("|");return{q:a.trim(),a:(b||"").trim()}}));
+        else if(q.type==="mc")extra=[lines(4,"One choice per line",(q.choices||[]).join("\n"),v=>q.choices=clean(v)),h("small",{textContent:"Number of the correct choice"}),field("input",q.correct,v=>q.correct=v,{type:"number",min:1})];
+        else if(q.type==="rather")extra=[field("input",q.subject,v=>q.subject=v,{placeholder:"Whose question is it?"}),lines(2,"Two options, one per line",(q.choices||[]).join("\n"),v=>q.choices=clean(v))];
+        else extra=field("input",q.correct,v=>q.correct=v,{placeholder:q.type==="text"?"Accepted answers, separated by |":q.type==="match"?"Correct names, e.g. Bruk, Harvey":"Correct name (or tap on the night)"});
+        return h("div",{className:"q"},h("b",{textContent:"Question "+(qi+1)}),type,field("textarea",q.text,v=>q.text=v,{placeholder:"Question"}),extra,
           h("small",{textContent:"Picture (optional)"}),h("input",{type:"file",accept:"image/*",onchange:e=>shrink(e.target.files[0],800).then(d=>{q.img=d;again()},()=>toast("Couldn't read that picture"))}),
           q.img&&[h("img",{className:"pic",src:q.img}),btn("Remove picture",()=>{delete q.img;again()},"small")],
           btn("Delete question",()=>{if(confirm("Delete this question?")){r.questions.splice(qi,1);again()}},"small"))}),
@@ -298,7 +371,7 @@ signInAnonymously(getAuth(app)).then(({user})=>{
   uid=user.uid;
   const live=(path,fn)=>onValue(R(path),s=>{fn(s.val());watchAnswers();render();renderChat()},()=>toast("Can't read the quiz. Check the database rules."));
   onValue(R(".info/serverTimeOffset"),s=>offset=s.val()||0);
-  live("players",v=>players=v||{});live("state",v=>state=v||{phase:"lobby"});live("scores",v=>scores=v||{});
+  live("roster",v=>roster=v||{});live("players",v=>players=v||{});live("state",v=>state=v||{phase:"lobby"});live("scores",v=>scores=v||{});
   live("chat",v=>chat=v||{});live("frozen",v=>frozen=v||{});live("settings",v=>settings=v||{});live("banned/"+uid,v=>banned=!!v);
 }).catch(e=>{console.error(e);toast("Couldn't connect. Is Anonymous sign-in switched on in Firebase?")});
 </script>

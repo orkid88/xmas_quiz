@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orkid's Christmas Quiz</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
+         background: radial-gradient(circle at top, #1f5c45, #0b2a20 70%); text-align: center; padding: 24px 16px; }
+  h1 { font-family: Georgia, serif; font-size: 2.1rem; margin: 8px 0 20px; }
+  .card { background: #fffaf0; color: #222; max-width: 420px; margin: 0 auto; padding: 24px; border-radius: 20px;
+          box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  input[type=text] { width: 100%; font-size: 1.2rem; padding: 12px; border: 2px solid #ccc; border-radius: 12px; text-align: center; }
+  #preview { width: 140px; height: 140px; border-radius: 50%; margin: 18px auto; background: #eee center/cover;
+             border: 5px solid #c62828; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+  button, .btn { display: block; width: 100%; font-size: 1.15rem; padding: 13px; margin-top: 10px; border: 0;
+                 border-radius: 12px; background: #c62828; color: #fff; cursor: pointer; }
+  .btn { background: #1f5c45; }
+  button:disabled { opacity: .45; cursor: default; }
+  small { display: block; margin-top: 12px; color: #666; }
+  #status { min-height: 1.4em; color: #c62828; }
+  #lobby { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: 600px; margin: 12px auto; }
+  .player { width: 92px; overflow-wrap: anywhere; }
+  .player img { width: 80px; height: 80px; border-radius: 50%; border: 4px solid #f4c542; }
+</style>
+</head>
+<body>
+<h1>🎄 Orkid's Christmas Quiz 🎄</h1>
+
+<form class="card" id="joinForm">
+  <input type="text" id="name" maxlength="20" placeholder="Your name" autocomplete="off" required>
+  <div id="preview">🎅</div>
+  <label class="btn" for="photo">📸 Take photo</label>
+  <input type="file" id="photo" accept="image/*" capture="user" hidden>
+  <button id="join" disabled>Join the quiz</button>
+  <p id="status"></p>
+  <small>Your name and photo are shared with the quiz lobby and will be deleted after the quiz.</small>
+</form>
+
+<p id="waiting" hidden>You're in! Wait for the quiz to start ✨</p>
+<h2>In the lobby (<span id="count">0</span>)</h2>
+<div id="lobby"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyBeaFpIx6pL8rd1ajlAGUPuJA6gXLYlYWE",
+    authDomain: "orkidxmas.firebaseapp.com",
+    databaseURL: "https://orkidxmas-default-rtdb.firebaseio.com",
+    projectId: "orkidxmas",
+    appId: "1:477086972751:web:133b94b5d1750c8027e33a"
+  });
+  const db = getDatabase(app);
+  const $ = id => document.getElementById(id);
+  let photo = null;
+  let myId = null;
+  try { myId = localStorage.getItem("xmasPlayer"); } catch {}
+
+  const ready = () => $("join").disabled = !(photo && $("name").value.trim());
+  $("name").addEventListener("input", ready);
+
+  // Crop the selfie to a small square so it fits in the database
+  $("photo").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 160;
+      const side = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
+      photo = c.toDataURL("image/jpeg", 0.7);
+      $("preview").textContent = "";
+      $("preview").style.backgroundImage = `url(${photo})`;
+      $("status").textContent = "";
+      URL.revokeObjectURL(img.src);
+      ready();
+    };
+    img.onerror = () => $("status").textContent = "Couldn't read that photo, please try another.";
+    img.src = URL.createObjectURL(file);
+  });
+
+  $("joinForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("name").value.trim();
+    if (!name || !photo) return;
+    $("join").disabled = true;
+    $("status").textContent = "Joining…";
+    const player = push(ref(db, "players"));
+    myId = player.key;
+    try {
+      await set(player, { name, photo, joined: serverTimestamp() });
+      try { localStorage.setItem("xmasPlayer", myId); } catch {}
+      $("status").textContent = "";
+    } catch {
+      myId = null;
+      $("status").textContent = "Couldn't join. Please tell the host.";
+      ready();
+    }
+  });
+
+  onValue(ref(db, "players"), snapshot => {
+    const players = snapshot.val() || {};
+    $("lobby").replaceChildren(...Object.values(players).map(p => {
+      const div = document.createElement("div");
+      div.className = "player";
+      const img = document.createElement("img");
+      img.src = p.photo;
+      img.alt = "";
+      const label = document.createElement("div");
+      label.textContent = p.name;
+      div.append(img, label);
+      return div;
+    }));
+    $("count").textContent = Object.keys(players).length;
+    const joined = Boolean(myId && players[myId]);
+    $("joinForm").hidden = joined;
+    $("waiting").hidden = !joined;
+  }, () => $("status").textContent = "Can't reach the lobby. Please tell the host.");
+</script>
+</body>
+</html>

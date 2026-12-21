@@ -4,124 +4,303 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orkid's Christmas Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
-         background: radial-gradient(circle at top, #1f5c45, #0b2a20 70%); text-align: center; padding: 24px 16px; }
-  h1 { font-family: Georgia, serif; font-size: 2.1rem; margin: 8px 0 20px; }
-  .card { background: #fffaf0; color: #222; max-width: 420px; margin: 0 auto; padding: 24px; border-radius: 20px;
-          box-shadow: 0 12px 30px rgba(0,0,0,.35); }
-  input[type=text] { width: 100%; font-size: 1.2rem; padding: 12px; border: 2px solid #ccc; border-radius: 12px; text-align: center; }
-  #preview { width: 140px; height: 140px; border-radius: 50%; margin: 18px auto; background: #eee center/cover;
-             border: 5px solid #c62828; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
-  button, .btn { display: block; width: 100%; font-size: 1.15rem; padding: 13px; margin-top: 10px; border: 0;
-                 border-radius: 12px; background: #c62828; color: #fff; cursor: pointer; }
-  .btn { background: #1f5c45; }
-  button:disabled { opacity: .45; cursor: default; }
-  small { display: block; margin-top: 12px; color: #666; }
-  #status { min-height: 1.4em; color: #c62828; }
-  #lobby { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: 600px; margin: 12px auto; }
-  .player { width: 92px; overflow-wrap: anywhere; }
-  .player img { width: 80px; height: 80px; border-radius: 50%; border: 4px solid #f4c542; }
+*{box-sizing:border-box}
+html{background:#3d0308}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#fff8ec;text-align:center;padding:0 14px 40px;
+ background:radial-gradient(circle at 50% 0,#c4161c,#7d0a12 55%,#3d0308) fixed}
+body:before{content:"";display:block;height:12px;margin:0 -14px;background:repeating-linear-gradient(45deg,#fff 0 14px,#d8262c 14px 28px)}
+h1,h2,h3{font-family:'Mountains of Christmas',Georgia,serif;margin:14px 0 10px}
+h1{font-size:2.6rem;color:#ffe29a;text-shadow:0 3px 0 #3d0308}
+h2{font-size:1.9rem}
+.lights{display:flex;justify-content:space-around;border-top:2px solid #174d2c;margin:0 -14px}
+.lights i{width:11px;height:17px;border-radius:50%;background:#ffd34d;box-shadow:0 0 12px 3px currentColor;color:#ffd34d;animation:tw 1.6s infinite alternate}
+.lights i:nth-child(3n){background:#39c46a;color:#39c46a;animation-delay:.5s}
+.lights i:nth-child(3n+1){background:#fff;color:#fff;animation-delay:1s}
+@keyframes tw{to{opacity:.3}}
+.snow{position:fixed;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none;animation:fall linear infinite;z-index:9}
+@keyframes fall{to{transform:translate(40px,108vh)}}
+.card{background:#fff8ec;color:#3b0a0d;border:4px solid #e0b44c;border-radius:18px;padding:18px;margin:14px auto;max-width:640px;box-shadow:0 10px 28px #0006}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:2px solid #c9a96a;border-radius:10px;background:#fff;color:#222;margin:4px 0}
+button,.btn{font:inherit;font-weight:800;display:inline-block;padding:11px 16px;margin:4px;border:0;border-radius:12px;background:#b3121a;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0005}
+.green{background:#14663a}.gold{background:#e0b44c;color:#3b0a0d}.small{font-size:.8rem;padding:5px 9px}
+button:disabled{opacity:.45;cursor:default}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.opts button{background:#14663a;margin:0;overflow-wrap:anywhere}
+.opts button.sel{background:#e0b44c;color:#3b0a0d;outline:4px solid #3b0a0d}
+.opts button.right{background:#1f9d4c;color:#fff;outline:5px solid #e0b44c;opacity:1}
+.av{position:relative;display:inline-block;width:var(--s,72px);height:var(--s,72px);margin-top:calc(var(--s,72px)*.28);vertical-align:middle}
+.av img{width:100%;height:100%;border-radius:50%;border:3px solid #e0b44c;display:block;background:#eee}
+.av svg{position:absolute;width:92%;left:8%;top:-36%;transform:rotate(9deg);pointer-events:none}
+.people{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.person{width:90px;overflow-wrap:anywhere;font-weight:800}
+.ice img{filter:grayscale(1) brightness(1.2) sepia(1) hue-rotate(160deg)}
+.row{display:flex;align-items:center;gap:10px;text-align:left;border-bottom:1px dashed #c9a96a;padding:4px 0}
+.row b{margin-left:auto}
+.pic{max-width:100%;max-height:45vh;border-radius:12px;border:4px solid #14663a}
+.count{font:700 4rem 'Mountains of Christmas',serif;color:#b3121a}
+#chatLog{height:190px;overflow:auto;text-align:left;overflow-wrap:anywhere}
+.line{display:flex;gap:6px;align-items:flex-end}.line .txt{flex:1}
+#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#14663a;padding:10px 18px;border-radius:10px;z-index:10}
+.q{border-top:2px solid #e0b44c;padding:8px 0;text-align:left}
 </style>
 </head>
 <body>
-<h1>🎄 Orkid's Christmas Quiz 🎄</h1>
+<div class="lights" id="lights"></div>
+<h1>Orkid's Christmas Quiz</h1>
 
-<form class="card" id="joinForm">
-  <input type="text" id="name" maxlength="20" placeholder="Your name" autocomplete="off" required>
-  <div id="preview">🎅</div>
-  <label class="btn" for="photo">📸 Take photo</label>
-  <input type="file" id="photo" accept="image/*" capture="user" hidden>
-  <button id="join" disabled>Join the quiz</button>
-  <p id="status"></p>
-  <small>Your name and photo are shared with the quiz lobby and will be deleted after the quiz.</small>
-</form>
+<div id="home">
+  <form class="card" id="joinForm">
+    <h2>Join the party</h2>
+    <input id="name" maxlength="20" placeholder="Your name" autocomplete="off">
+    <div id="preview"></div>
+    <label class="btn green" for="photo">Take photo</label>
+    <input type="file" id="photo" accept="image/*" capture="user" hidden>
+    <button id="join">Join the quiz</button>
+    <p><small>Other players can see your name and photo.</small></p>
+  </form>
+  <button class="gold" id="hostBtn">Quiz master</button>
+  <button class="gold" id="screenBtn">Big screen</button>
+</div>
 
-<p id="waiting" hidden>You're in! Wait for the quiz to start ✨</p>
-<h2>In the lobby (<span id="count">0</span>)</h2>
-<div id="lobby"></div>
+<div id="stage"></div>
+<div id="host"></div>
+<div id="editor"></div>
+<div id="board"></div>
+<div class="card" id="chat" hidden>
+  <h3>Chat</h3>
+  <div id="chatLog"></div>
+  <form id="chatForm"><input id="chatText" maxlength="200" placeholder="Say something festive" autocomplete="off"><button>Send</button></form>
+</div>
+<div id="toast" hidden></div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, push, set, onValue, serverTimestamp }
-    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,push,set,get,update,remove,onValue,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  const app = initializeApp({
-    apiKey: "AIzaSyBeaFpIx6pL8rd1ajlAGUPuJA6gXLYlYWE",
-    authDomain: "orkidxmas.firebaseapp.com",
-    databaseURL: "https://orkidxmas-default-rtdb.firebaseio.com",
-    projectId: "orkidxmas",
-    appId: "1:477086972751:web:133b94b5d1750c8027e33a"
-  });
-  const db = getDatabase(app);
-  const $ = id => document.getElementById(id);
-  let photo = null;
-  let myId = null;
-  try { myId = localStorage.getItem("xmasPlayer"); } catch {}
+const app=initializeApp({apiKey:"AIzaSyBeaFpIx6pL8rd1ajlAGUPuJA6gXLYlYWE",authDomain:"orkidxmas.firebaseapp.com",
+ databaseURL:"https://orkidxmas-default-rtdb.firebaseio.com",projectId:"orkidxmas",appId:"1:477086972751:web:133b94b5d1750c8027e33a"});
+const db=getDatabase(app), R=p=>ref(db,p);
+const $=id=>document.getElementById(id);
+function h(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);e.append(...kids.flat().filter(k=>k!=null&&k!==false));return e}
+const btn=(text,fn,cls="")=>h("button",{type:"button",textContent:text,className:cls,onclick:fn});
+let toastT;function toast(m){$("toast").textContent=m;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,3500)}
+const safe=p=>p.catch(e=>{console.error(e);toast("That didn't work. Check the connection and database rules.")});
 
-  const ready = () => $("join").disabled = !(photo && $("name").value.trim());
-  $("name").addEventListener("input", ready);
+const HAT='<svg viewBox="0 0 100 80"><path d="M14 62C20 20 52 0 74 14c12 8 18 22 18 34l-13-14c-2 10-1 18 2 28z" fill="#d8141c"/><rect x="8" y="56" width="80" height="18" rx="9" fill="#fff"/><circle cx="90" cy="50" r="10" fill="#fff"/></svg>';
+function avatar(src,size){const a=h("span",{className:"av",innerHTML:HAT});a.style.setProperty("--s",(size||72)+"px");a.prepend(h("img",{src:src||"",alt:""}));return a}
 
-  // Crop the selfie to a small square so it fits in the database
-  $("photo").addEventListener("change", e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = c.height = 160;
-      const side = Math.min(img.width, img.height);
-      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
-      photo = c.toDataURL("image/jpeg", 0.7);
-      $("preview").textContent = "";
-      $("preview").style.backgroundImage = `url(${photo})`;
-      $("status").textContent = "";
-      URL.revokeObjectURL(img.src);
-      ready();
-    };
-    img.onerror = () => $("status").textContent = "Couldn't read that photo, please try another.";
-    img.src = URL.createObjectURL(file);
-  });
+for(let i=0;i<18;i++)$("lights").append(h("i"));
+for(let i=0;i<35;i++){const s=h("i",{className:"snow"});s.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s;scale:${.4+Math.random()}`;document.body.append(s)}
 
-  $("joinForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const name = $("name").value.trim();
-    if (!name || !photo) return;
-    $("join").disabled = true;
-    $("status").textContent = "Joining…";
-    const player = push(ref(db, "players"));
-    myId = player.key;
-    try {
-      await set(player, { name, photo, joined: serverTimestamp() });
-      try { localStorage.setItem("xmasPlayer", myId); } catch {}
-      $("status").textContent = "";
-    } catch {
-      myId = null;
-      $("status").textContent = "Couldn't join. Please tell the host.";
-      ready();
-    }
-  });
+let uid,offset=0,mode="home",players={},state={phase:"lobby"},scores={},chat={},frozen={},settings={},banned=false,answers={},mine=null,quiz=null,stopAns,stopMine,watched;
+const now=()=>Date.now()+offset;
+const total=id=>Object.values(scores[id]||{}).reduce((a,b)=>a+b,0);
+const ranked=()=>Object.keys(players).sort((a,b)=>total(b)-total(a)||players[a].name.localeCompare(players[b].name));
+const isOpen=()=>state.phase==="open"||(state.phase==="closing"&&now()<state.lockAt);
 
-  onValue(ref(db, "players"), snapshot => {
-    const players = snapshot.val() || {};
-    $("lobby").replaceChildren(...Object.values(players).map(p => {
-      const div = document.createElement("div");
-      div.className = "player";
-      const img = document.createElement("img");
-      img.src = p.photo;
-      img.alt = "";
-      const label = document.createElement("div");
-      label.textContent = p.name;
-      div.append(img, label);
-      return div;
-    }));
-    $("count").textContent = Object.keys(players).length;
-    const joined = Boolean(myId && players[myId]);
-    $("joinForm").hidden = joined;
-    $("waiting").hidden = !joined;
-  }, () => $("status").textContent = "Can't reach the lobby. Please tell the host.");
+/* ---------- joining ---------- */
+let photo=null;
+$("photo").onchange=e=>{const f=e.target.files[0];if(f)shrink(f,200,true).then(d=>{photo=d;$("preview").replaceChildren(avatar(d,130))},()=>toast("Couldn't read that photo"))};
+function shrink(file,max,square){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{
+  const c=document.createElement("canvas");
+  if(square){const s=Math.min(img.width,img.height);c.width=c.height=max;c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,max,max)}
+  else{const k=Math.min(1,max/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height)}
+  URL.revokeObjectURL(img.src);ok(c.toDataURL("image/jpeg",.7))};img.onerror=no;img.src=URL.createObjectURL(file)})}
+$("joinForm").onsubmit=e=>{e.preventDefault();const name=$("name").value.trim();
+  if(!uid)return toast("Still connecting, try again");
+  if(!name||!photo)return toast("Add your name and a photo first");
+  if(Object.entries(players).some(([id,p])=>id!==uid&&p.name.toLowerCase()===name.toLowerCase()))return toast("Someone already has that name");
+  safe(set(R("players/"+uid),{name,photo}))};
+
+/* ---------- player and big screen ---------- */
+function render(){
+  const me=players[uid], playing=mode==="home"&&me&&!banned;
+  $("home").hidden=mode!=="home"||playing||banned;
+  $("chat").hidden=!(playing||mode==="host");
+  const off=!!(frozen[uid]||settings.chatOff)&&mode!=="host";
+  $("chatText").disabled=$("chatForm").lastChild.disabled=off;
+  $("chatText").placeholder=off?"Chat is paused":"Say something festive";
+  if(banned&&mode==="home")$("stage").replaceChildren(h("div",{className:"card"},h("h2",{textContent:"You have been removed by the quiz master"})));
+  else if(mode==="screen"||playing)renderStage();
+  else $("stage").replaceChildren();
+  renderBoard();
+  if(mode==="host")renderHost();
+}
+function choicesFor(q){return q.type==="mc"?(q.choices||[]).map((t,i)=>({key:String(i),label:t})):Object.entries(players).map(([id,p])=>({key:id,label:p.name,photo:p.photo}))}
+const label=(q,key)=>String(key||"").split(",").filter(Boolean).map(k=>choicesFor(q).find(c=>c.key===k)?.label||"?").join(" and ");
+let picks=[],picksFor="";
+function renderStage(){
+  const s=state,out=[];
+  if(mode==="home")out.push(h("div",{},avatar(players[uid].photo,64),h("div",{textContent:`${players[uid].name}: ${total(uid)} points`})));
+  if(frozen[uid])out.push(h("div",{className:"card",textContent:"You are frozen. You can't answer or chat until the quiz master thaws you."}));
+  if(s.phase==="lobby")out.push(h("div",{className:"card"},h("h2",{textContent:`In the lobby (${Object.keys(players).length})`}),people()));
+  else if(s.phase==="intro")out.push(h("div",{className:"card"},h("h2",{textContent:s.round}),h("p",{textContent:"Get ready for the next round"})));
+  else if(s.phase==="final")out.push(h("div",{className:"card"},h("h2",{textContent:"Final results"}),h("div",{className:"people"},ranked().slice(0,3).map((id,i)=>h("div",{className:"person"},h("h2",{textContent:["1st","2nd","3rd"][i]}),avatar(players[id].photo,i?70:100),h("div",{textContent:`${players[id].name} ${total(id)}`}))))));
+  else{
+    if(picksFor!==s.qid){picksFor=s.qid;picks=[]}
+    const chosen=picks.length||!mine?picks:mine.split(","), need=s.type==="match"?2:1;
+    const card=h("div",{className:"card"},h("small",{textContent:`${s.round}, question ${s.num} of ${s.total}`}),h("h2",{textContent:s.text}),
+      s.img&&h("img",{className:"pic",src:s.img,alt:""}),
+      s.phase==="closing"&&h("div",{className:"count",id:"count"}),
+      s.phase==="locked"&&h("h3",{textContent:"Answers are locked"}),
+      need===2&&h("p",{textContent:"Pick TWO people"}),
+      h("div",{className:"opts"},choicesFor(s).map(c=>{
+        const right=s.phase==="reveal"&&String(s.correct||"").split(",").includes(c.key);
+        const b=btn("",()=>pick(c.key,need),(right?"right":chosen.includes(c.key)?"sel":""));
+        b.append(c.photo?avatar(c.photo,48):"",h("div",{textContent:c.label}));
+        b.disabled=mode!=="home"||!isOpen()||!!frozen[uid];return b})));
+    if(s.phase==="reveal"){
+      card.append(h("h3",{textContent:"Answer: "+(label(s,s.correct)||"not set")}));
+      if(mode==="home")card.append(h("h2",{textContent:scores[uid]?.[s.qid]?"Correct! +100 points":"No points this time"}));
+    }else if(mine&&mode==="home")card.append(h("p",{textContent:"Answer saved: "+label(s,mine)}));
+    out.push(card);
+  }
+  $("stage").replaceChildren(...out);tick();
+}
+function pick(key,need){
+  if(!isOpen())return;
+  const cur=mine&&!picks.length?mine.split(","):picks;
+  picks=need===1?[key]:cur.includes(key)?cur.filter(k=>k!==key):[...cur,key].slice(-2);
+  if(picks.length===need)safe(set(R(`answers/${state.qid}/${uid}`),[...picks].sort().join(",")));
+  render();
+}
+function people(){return h("div",{className:"people"},Object.entries(players).map(([id,p])=>h("div",{className:"person"+(frozen[id]?" ice":"")},avatar(p.photo),h("div",{textContent:p.name}))))}
+function renderBoard(){
+  const show=mode==="host"||((mode==="screen"||players[uid])&&!banned&&(state.board||state.phase==="final"));
+  $("board").replaceChildren(...(show?[h("div",{className:"card"},h("h2",{textContent:"Leaderboard"}),ranked().map((id,i)=>h("div",{className:"row"},h("span",{textContent:i+1+"."}),avatar(players[id].photo,38),h("span",{textContent:players[id].name+(frozen[id]?" (frozen)":"")}),h("b",{textContent:total(id)}),
+    mode==="host"&&[btn("+100",()=>adjust(id,100),"small green"),btn("-100",()=>adjust(id,-100),"small gold"),btn(frozen[id]?"Thaw":"Freeze",()=>safe(set(R("frozen/"+id),frozen[id]?null:true)),"small"),btn("Kick",()=>kick(id),"small")])))]:[]));
+}
+const adjust=(id,n)=>safe(set(R(`scores/${id}/manual`),(scores[id]?.manual||0)+n));
+function kick(id){if(confirm(`Remove ${players[id].name}?`))safe(update(ref(db),{["banned/"+id]:true,["players/"+id]:null,["scores/"+id]:null,["frozen/"+id]:null}))}
+
+/* ---------- chat ---------- */
+$("chatForm").onsubmit=e=>{e.preventDefault();const text=$("chatText").value.trim();if(!text)return;$("chatText").value="";safe(set(push(R("chat")),{uid,text,ts:serverTimestamp()}))};
+function renderChat(){
+  $("chatLog").replaceChildren(...Object.entries(chat).sort((a,b)=>a[1].ts-b[1].ts).slice(-60).map(([k,m])=>h("div",{className:"line"},players[m.uid]?avatar(players[m.uid].photo,26):null,h("span",{className:"txt"},h("b",{textContent:(players[m.uid]?.name||"Quiz master")+": "}),m.text),mode==="host"&&btn("Delete",()=>safe(remove(R("chat/"+k))),"small"))));
+  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+}
+
+/* ---------- quiz master ---------- */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("xmasQuiz",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const loadQuiz=async()=>{const d=await idb();return new Promise(ok=>{const r=d.transaction("s").objectStore("s").get("quiz");r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})};
+async function saveQuiz(){try{const d=await idb();d.transaction("s","readwrite").objectStore("s").put(quiz,"quiz")}catch{toast("Couldn't save here. Use Download backup.")}}
+const nid=()=>"q"+Math.random().toString(36).slice(2,10);
+const sample=()=>[{title:"Example round: multiple choice",questions:[{id:nid(),type:"mc",text:"Which of these is one of Santa's reindeer?",choices:["Comet","Rocket","Biscuit","Sparkle"],correct:"1"}]},
+ {title:"Example round: who is it?",questions:[{id:nid(),type:"players",text:"Who is most likely to eat all the mince pies?",correct:""}]},
+ {title:"Example round: match two people",questions:[{id:nid(),type:"match",text:"Which two people go with this picture?",correct:""}]}];
+
+$("hostBtn").onclick=async()=>{
+  if(!uid)return toast("Still connecting, try again");
+  const code=prompt("Quiz master passcode");if(!code)return;
+  try{await set(R("admins/"+uid),code)}catch{return toast("Wrong passcode (or the database rules aren't published)")}
+  quiz=await loadQuiz()||sample();mode="host";watched=null;watchAnswers();render();renderChat()};
+$("screenBtn").onclick=()=>{mode="screen";render()};
+
+function watchAnswers(){
+  const q=state.qid||"";
+  if(watched===q+mode)return;watched=q+mode;
+  stopAns?.();stopMine?.();stopAns=stopMine=null;answers={};mine=null;picks=[];
+  if(!q||!uid)return;
+  if(mode==="host")stopAns=onValue(R("answers/"+q),s=>{answers=s.val()||{};render()});
+  else stopMine=onValue(R(`answers/${q}/${uid}`),s=>{mine=s.val();picks=[];render()});
+}
+const findQ=()=>{for(const [r,round] of (quiz||[]).entries()){const i=round.questions.findIndex(q=>q.id===state.qid);if(i>=0)return{r,i,round,q:round.questions[i]}}};
+let override={};
+function correctFor(q){
+  if(q.id in override)return override[q.id];
+  if(q.type==="mc")return String((+q.correct||1)-1);
+  const names=String(q.correct||"").split(",").map(n=>n.trim().toLowerCase()).filter(Boolean);
+  return names.map(n=>Object.keys(players).find(id=>players[id].name.toLowerCase()===n)).filter(Boolean).sort().join(",");
+}
+const setState=s=>safe(set(R("state"),s));
+function openQ(r,i){const round=quiz[r],q=round.questions[i];delete override[q.id];
+  safe(remove(R("answers/"+q.id)).then(()=>set(R("state"),{phase:"open",qid:q.id,round:round.title,num:i+1,total:round.questions.length,type:q.type,text:q.text||"",choices:q.type==="mc"?q.choices:null,img:q.img||null})))}
+function startRound(r){if(!quiz[r].questions.length)return toast("That round has no questions");setState({phase:"intro",round:quiz[r].title,r})}
+async function reveal(){
+  const f=findQ();if(!f)return;const c=correctFor(f.q),need=f.q.type==="match"?2:1;
+  if(c.split(",").filter(Boolean).length!==need)return toast(`Tap the correct answer (${need}) below first`);
+  try{const a=(await get(R("answers/"+state.qid))).val()||{},u={"state/phase":"reveal","state/correct":c};
+    for(const id in players)u[`scores/${id}/${state.qid}`]=a[id]===c?100:null;
+    await update(ref(db),u)}catch(e){console.error(e);toast("Couldn't reveal")}
+}
+function renderHost(){
+  if($("editor").childElementCount){$("host").replaceChildren();return}
+  const s=state,f=findQ(),out=[];
+  const bar=h("div",{className:"card"},h("h2",{textContent:"Quiz master"}),
+    btn(s.board?"Hide leaderboard":"Show leaderboard",()=>safe(set(R("state/board"),!s.board)),"gold"),
+    btn(settings.chatOff?"Turn chat on":"Turn chat off",()=>safe(set(R("settings/chatOff"),!settings.chatOff)),"gold"),
+    btn("Edit questions",()=>{renderEditor();renderHost()},"green"),
+    btn("Lobby",()=>setState({phase:"lobby"}),"green"),
+    btn("Final results",()=>setState({phase:"final"}),"green"),
+    btn("New game",()=>{if(confirm("Delete all players, scores and chat?"))safe(update(ref(db),{players:null,answers:null,scores:null,chat:null,frozen:null,banned:null,state:{phase:"lobby"}}))}),
+    h("p",{textContent:`${Object.keys(players).length} players joined`}));
+  out.push(bar);
+  if(s.phase==="intro"&&quiz[s.r])out.push(h("div",{className:"card"},h("h3",{textContent:s.round+" is ready"}),btn("Start question 1",()=>openQ(s.r,0),"green")));
+  if(f&&["open","closing","locked","reveal"].includes(s.phase)){
+    const c=correctFor(f.q).split(","),need=f.q.type==="match"?2:1,count=Object.keys(answers).filter(id=>players[id]).length;
+    out.push(h("div",{className:"card"},h("small",{textContent:`${f.round.title}, question ${f.i+1} of ${f.round.questions.length} (${s.phase})`}),h("h3",{textContent:f.q.text}),
+      f.q.img&&h("img",{className:"pic",src:f.q.img,alt:""}),
+      h("p",{textContent:`Correct answer (tap to change; keep this screen private)`}),
+      h("div",{className:"opts"},choicesFor(s).map(o=>btn(o.label,()=>{let n=c.filter(Boolean);n=need===1?[o.key]:n.includes(o.key)?n.filter(k=>k!==o.key):[...n,o.key].slice(-2);override[f.q.id]=n.sort().join(",");if(s.phase==="reveal")reveal();else render()},c.includes(o.key)?"right":""))),
+      s.phase==="closing"&&h("div",{className:"count",id:"count"}),
+      h("p",{textContent:`${count} of ${Object.keys(players).length} answered`}),
+      Object.keys(players).map(id=>h("div",{className:"row"},h("span",{textContent:players[id].name}),h("b",{textContent:answers[id]?label(s,answers[id]):"waiting"}))),
+      s.phase==="open"&&btn("Lock in answers",()=>safe(update(R("state"),{phase:"closing",lockAt:Math.round(now())+5000}))),
+      (s.phase==="locked"||s.phase==="open"||s.phase==="closing")&&btn("Show answers",reveal,"gold"),
+      f.i>0&&btn("Previous question",()=>openQ(f.r,f.i-1),"green"),
+      f.i<f.round.questions.length-1?btn("Next question",()=>openQ(f.r,f.i+1),"green"):h("p",{textContent:"Last question of this round. Pick the next round below."})));
+  }
+  out.push(h("div",{className:"card"},h("h2",{textContent:"Choose a round"}),quiz.map((r,i)=>h("div",{className:"row"},h("span",{textContent:`${r.title} (${r.questions.length})`}),h("b",{},btn("Start",()=>startRound(i),"green"))))));
+  $("host").replaceChildren(...out);tick();
+}
+
+/* ---------- question editor (stays on this device) ---------- */
+function renderEditor(){
+  const field=(tag,value,fn,extra={})=>h(tag,{...extra,value:value??"",oninput:e=>{fn(e.target.value);saveQuiz()}});
+  const again=()=>{saveQuiz();renderEditor()};
+  const close=()=>{$("editor").replaceChildren();render()};
+  const file=h("input",{type:"file",accept:".json",onchange:async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(r=>Array.isArray(r.questions)))throw 0;quiz=d;again()}catch{toast("That isn't a quiz backup")}}});
+  $("editor").replaceChildren(h("div",{className:"card"},h("h2",{textContent:"Edit questions"}),
+    h("p",{textContent:"Saved in this browser only. Download a backup when you finish."}),
+    btn("Done",close,"green"),btn("Download backup",()=>h("a",{href:URL.createObjectURL(new Blob([JSON.stringify(quiz)],{type:"application/json"})),download:"xmas-quiz-questions.json"}).click(),"gold"),
+    h("p",{textContent:"Load a backup:"}),file,
+    quiz.map((r,ri)=>h("div",{className:"q"},h("h3",{textContent:"Round "+(ri+1)}),field("input",r.title,v=>r.title=v),
+      r.questions.map((q,qi)=>{
+        const type=h("select",{onchange:e=>{q.type=e.target.value;q.correct="";q.choices=q.type==="mc"?["","","",""]:null;again()}},[["mc","Multiple choice"],["players","Choices are the players (pick one)"],["match","Match two players to a picture or clue"]].map(([v,t])=>h("option",{value:v,textContent:t})));type.value=q.type;
+        return h("div",{className:"q"},h("b",{textContent:"Question "+(qi+1)}),type,field("textarea",q.text,v=>q.text=v,{placeholder:"Question"}),
+          q.type==="mc"?[field("textarea",(q.choices||[]).join("\n"),v=>q.choices=v.split("\n").map(x=>x.trim()).filter(Boolean),{rows:4,placeholder:"One choice per line"}),h("small",{textContent:"Number of the correct choice"}),field("input",q.correct,v=>q.correct=v,{type:"number",min:1})]
+          :field("input",q.correct,v=>q.correct=v,{placeholder:q.type==="match"?"Correct names, e.g. Sam, Alex":"Correct name (or choose on the night)"}),
+          h("small",{textContent:"Picture (optional)"}),h("input",{type:"file",accept:"image/*",onchange:e=>shrink(e.target.files[0],800).then(d=>{q.img=d;again()},()=>toast("Couldn't read that picture"))}),
+          q.img&&[h("img",{className:"pic",src:q.img}),btn("Remove picture",()=>{delete q.img;again()},"small")],
+          btn("Delete question",()=>{if(confirm("Delete this question?")){r.questions.splice(qi,1);again()}},"small"))}),
+      btn("Add question",()=>{r.questions.push({id:nid(),type:"mc",text:"",choices:["","","",""],correct:"1"});again()},"small green"),
+      btn("Delete round",()=>{if(confirm("Delete this round?")){quiz.splice(ri,1);again()}},"small"))),
+    btn("Add round",()=>{quiz.push({title:"New round",questions:[]});again()},"green"),btn("Done",close,"green")));
+}
+
+/* ---------- live data ---------- */
+let locking=false;
+function tick(){
+  if(state.phase!=="closing")return;
+  const left=Math.ceil((state.lockAt-now())/1000);
+  document.querySelectorAll(".count").forEach(e=>e.textContent=Math.min(5,Math.max(0,left)));
+  if(left<=0){
+    if(mode==="host"){if(!locking){locking=true;safe(set(R("state/phase"),"locked")).finally(()=>locking=false)}}
+    else document.querySelectorAll("#stage .opts button").forEach(b=>b.disabled=true);
+  }
+}
+setInterval(tick,200);
+signInAnonymously(getAuth(app)).then(({user})=>{
+  uid=user.uid;
+  const live=(path,fn)=>onValue(R(path),s=>{fn(s.val());watchAnswers();render();renderChat()},()=>toast("Can't read the quiz. Check the database rules."));
+  onValue(R(".info/serverTimeOffset"),s=>offset=s.val()||0);
+  live("players",v=>players=v||{});live("state",v=>state=v||{phase:"lobby"});live("scores",v=>scores=v||{});
+  live("chat",v=>chat=v||{});live("frozen",v=>frozen=v||{});live("settings",v=>settings=v||{});live("banned/"+uid,v=>banned=!!v);
+}).catch(e=>{console.error(e);toast("Couldn't connect. Is Anonymous sign-in switched on in Firebase?")});
 </script>
 </body>
 </html>

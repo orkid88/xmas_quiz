@@ -2,80 +2,144 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a38">
 <title>Orkid's Christmas Quiz</title>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4l28 34H66l20 26H70l18 22H12l18-22H14l20-26H22z' fill='%23178a4c'/%3E%3Crect x='42' y='86' width='16' height='12' fill='%238a5a2b'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html{background:#3d0308}
+html{background:#0b1a38;scroll-behavior:smooth}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#fff8ec;text-align:center;padding:0 14px 40px;
- background:radial-gradient(circle at 50% 0,#c4161c,#7d0a12 55%,#3d0308) fixed}
-body:before{content:"";display:block;height:12px;margin:0 -14px;background:repeating-linear-gradient(45deg,#fff 0 14px,#d8262c 14px 28px)}
-h1,h2,h3{font-family:'Mountains of Christmas',Georgia,serif;margin:14px 0 10px}
-h1{font-size:2.6rem;color:#ffe29a;text-shadow:0 3px 0 #3d0308}
-h2{font-size:1.9rem}
-.lights{display:flex;justify-content:space-around;border-top:2px solid #174d2c;margin:0 -14px}
-.lights i{width:11px;height:17px;border-radius:50%;background:#ffd34d;box-shadow:0 0 12px 3px currentColor;color:#ffd34d;animation:tw 1.6s infinite alternate}
-.lights i:nth-child(3n){background:#39c46a;color:#39c46a;animation-delay:.5s}
-.lights i:nth-child(3n+1){background:#fff;color:#fff;animation-delay:1s}
-@keyframes tw{to{opacity:.3}}
-.snow{position:fixed;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.7;pointer-events:none;animation:fall linear infinite;z-index:9}
+body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#fff8ec;text-align:center;padding:0 14px 90px;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(#081330,#14305c 55%,#3b5f8c)}
+#sky svg{position:absolute;bottom:0;left:0;width:100%;height:min(46vh,420px)}
+#sky .stars{position:absolute;inset:0 0 45%;height:auto;background-image:radial-gradient(circle,#fff 1px,transparent 1.6px),radial-gradient(circle,#ffe9b0 1px,transparent 1.8px),radial-gradient(circle,#fff .8px,transparent 1.2px);background-size:97px 83px,151px 127px,61px 71px;background-position:10px 20px,60px 70px,35px 5px;opacity:.75;animation:tw 4s infinite alternate}
+.win{animation:tw 3s infinite alternate}
+h1,h2,h3{font-family:'Mountains of Christmas',Georgia,serif;margin:12px 0 10px;line-height:1.15;text-wrap:balance}
+h1{font-size:2.7rem;color:#ffe29a;text-shadow:0 3px 0 #0008,0 0 26px #ffca5a77}
+h2{font-size:1.9rem}h3{font-size:1.4rem}
+p{text-wrap:pretty}
+.lights{display:flex;justify-content:space-around;border-top:3px solid #1d4a34;margin:0 -14px;padding:0 4px}
+.lights i{width:11px;height:17px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:currentColor;box-shadow:0 0 12px 3px currentColor;color:#ffd34d;animation:tw 1.6s infinite alternate}
+.lights i:nth-child(even){margin-top:7px}
+.lights i:nth-child(4n+1){color:#ff5a52;animation-delay:.4s}.lights i:nth-child(4n+2){color:#4fdc85;animation-delay:.8s}.lights i:nth-child(4n+3){color:#6fc4ff;animation-delay:1.2s}
+@keyframes tw{to{opacity:.35}}
+.snow{position:fixed;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.75;pointer-events:none;animation:fall linear infinite;z-index:0}
 @keyframes fall{to{transform:translate(40px,108vh)}}
-.card{background:#fff8ec;color:#3b0a0d;border:4px solid #e0b44c;border-radius:18px;padding:18px;margin:14px auto;max-width:640px;box-shadow:0 10px 28px #0006}
-input,select,textarea{font:inherit;width:100%;padding:10px;border:2px solid #c9a96a;border-radius:10px;background:#fff;color:#222;margin:4px 0}
-button,.btn{font:inherit;font-weight:800;display:inline-block;padding:11px 16px;margin:4px;border:0;border-radius:12px;background:#b3121a;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0005}
-.green{background:#14663a}.gold{background:#e0b44c;color:#3b0a0d}.small{font-size:.8rem;padding:5px 9px}
-button:disabled{opacity:.45;cursor:default}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
-.opts button{background:#14663a;margin:0;overflow-wrap:anywhere}
-.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.nums button{margin:0;background:#14663a;padding:9px 0}
-.nums button.sel,.opts button.sel{background:#e0b44c;color:#3b0a0d;outline:4px solid #3b0a0d}
-.nums button.right,.opts button.right{background:#1f9d4c;color:#fff;outline:5px solid #e0b44c;opacity:1}
-.av{position:relative;display:inline-block;width:var(--s,72px);height:var(--s,72px);margin-top:calc(var(--s,72px)*.28);vertical-align:middle}
-.av img{width:100%;height:100%;border-radius:50%;border:3px solid #e0b44c;display:block;background:#eee}
-.av svg{position:absolute;width:92%;left:8%;top:-36%;transform:rotate(9deg);pointer-events:none}
-.people{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.person{width:90px;overflow-wrap:anywhere;font-weight:800}
+.card{position:relative;z-index:1;background:#fffaf0;color:#33141a;border:3px solid #e0b44c;border-radius:22px;padding:26px 16px 18px;margin:24px auto 16px;max-width:660px;box-shadow:0 14px 34px #0007;animation:rise .45s cubic-bezier(.2,1.3,.5,1) both}
+.card:before{content:"";position:absolute;left:-3px;right:-3px;top:-12px;height:26px;border-radius:22px 22px 0 0;pointer-events:none;
+ background:radial-gradient(circle at 22px 8px,#fff 15px,transparent 16px) 0 0/44px 26px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 12px no-repeat;filter:drop-shadow(0 2px 2px #0b1a3833)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:2px solid #c9a96a;border-radius:12px;background:#fff;color:#222;margin:4px 0}
+button,.btn{font:inherit;font-weight:800;display:inline-block;padding:12px 18px;margin:4px;border:0;border-radius:14px;background:#b8141d;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0004;transition:transform .12s,box-shadow .12s,background .2s;touch-action:manipulation}
+button:active:not(:disabled),.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+button:focus-visible,.btn:focus-within,input:focus-visible,summary:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+.green{background:#14663a}.gold{background:#e8bd55;color:#33141a}.plain{background:#efe3cb;color:#33141a}.small{font-size:.82rem;padding:8px 11px;border-radius:10px}.big{font-size:1.2rem;padding:15px 26px}
+button:disabled{cursor:default;box-shadow:none}
+button.gold:disabled,button.green:disabled,.big:disabled{opacity:.5}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.opts button{background:#14663a;margin:0;overflow-wrap:anywhere;min-height:54px;padding:10px 6px}
+.opts.faces{grid-template-columns:repeat(3,1fr)}.opts.chips{grid-template-columns:repeat(4,1fr);gap:7px}
+.opts.chips button{padding:8px 2px;font-size:.88rem;min-height:46px}
+.opts.names button{background:#efe3cb;color:#33141a}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}.nums button{margin:0;background:#14663a;padding:10px 0;font-size:1.1rem}
+.nums button.sel,.opts button.sel{background:#e8bd55;color:#33141a;box-shadow:0 0 0 3px #33141a;transform:scale(1.03)}
+.nums button.right,.opts button.right{background:#1f9d4c;color:#fff;box-shadow:0 0 0 4px #e8bd55;animation:pop .5s}
+.nums button.wrong,.opts button.wrong{background:#8d8178;color:#fff;box-shadow:0 0 0 3px #b8141d}
+.dim button:disabled:not(.sel):not(.right):not(.wrong){opacity:.4}
+@keyframes pop{40%{transform:scale(1.14)}}
+.av{position:relative;display:inline-block;width:var(--s,72px);height:var(--s,72px);margin:calc(var(--s,72px)*.4) calc(var(--s,72px)*.1) calc(var(--s,72px)*.24);vertical-align:middle;flex:none}
+.av img,.av .ini{width:100%;height:100%;border-radius:50%;border:calc(var(--s,72px)*.04) solid #e0b44c;display:grid;place-items:center;background:#24507f;color:#fff;font:700 calc(var(--s,72px)*.5) 'Mountains of Christmas',serif;object-fit:cover}
+.av svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.people{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px}
+.person{width:92px;overflow-wrap:anywhere;font-weight:800;animation:rise .5s both}
 .ice img{filter:grayscale(1) brightness(1.2) sepia(1) hue-rotate(160deg)}
-.row{display:flex;align-items:center;gap:10px;text-align:left;border-bottom:1px dashed #c9a96a;padding:4px 0}
-.row b{margin-left:auto}
-.pic{max-width:100%;max-height:45vh;border-radius:12px;border:4px solid #14663a}
-.count{font:700 4rem 'Mountains of Christmas',serif;color:#b3121a}
-#chatLog{height:190px;overflow:auto;text-align:left;overflow-wrap:anywhere}
-.line{display:flex;gap:6px;align-items:flex-end}.line .txt{flex:1}
-#toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#14663a;padding:10px 18px;border-radius:10px;z-index:10}
-.q{border-top:2px solid #e0b44c;padding:8px 0;text-align:left}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;text-align:left;border-bottom:1px dashed #d9c08c;padding:5px 0}
+.row>b{margin-left:auto;text-align:right}.row .rank{width:2.1em;font:700 1.4rem 'Mountains of Christmas',serif;color:#b8141d}.row .pts{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.me{background:#fbe8b8;border-radius:12px;padding-inline:8px}
+.pic{max-width:100%;max-height:48vh;border-radius:16px;border:5px solid #fff;box-shadow:0 6px 18px #0005;animation:rise .6s both}
+.count{font:700 3.2rem/88px 'Mountains of Christmas',serif;color:#fff;background:#b8141d;width:94px;height:94px;border:4px solid #e8bd55;border-radius:50%;position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 8px 24px #0008;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.09)}}
+.q{border-top:2px dashed #e0b44c;padding:14px 0;text-align:left;animation:rise .5s both}.q>b{font-size:1.08rem}.q .pic{display:block;margin:8px auto;max-height:36vh}
+.tag{display:inline-block;background:#e8bd55;color:#33141a;border-radius:20px;padding:2px 12px;font-weight:800;margin-top:8px}.tag.no{background:#e9ded0}
+.eyebrow{font-size:.85rem;font-weight:800;color:#7a5a1f}
+.bar{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:1.1rem;position:relative;z-index:1}
+.bar .pts{background:#e8bd55;color:#33141a;border-radius:20px;padding:3px 13px}
+.next{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0b1a38ee;box-shadow:0 -6px 18px #0006}
+.next button{width:100%;max-width:640px;margin:0}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:8px}
+.podium div.step{flex:1;max-width:150px;font-weight:800;overflow-wrap:anywhere;animation:rise .7s both}
+.podium .block{border-radius:12px 12px 0 0;color:#fff;font:700 2rem 'Mountains of Christmas',serif;padding-top:8px;margin-top:6px}
+.p1 .block{height:130px;background:#c8932a}.p2 .block{height:92px;background:#7f8fa3}.p3 .block{height:64px;background:#a3623a}
+.podium .p3{animation-delay:.6s}.podium .p2{animation-delay:1.8s}.podium .p1{animation-delay:3.2s}
+#ans{scroll-margin-bottom:90px}
+.late{animation-delay:4.6s}
+.crop{position:relative;width:240px;height:240px;margin:8px auto}.crop canvas{width:240px;height:240px;border-radius:50%;border:5px solid #e0b44c;touch-action:none;cursor:grab;background:#24507f}
+.crop svg{position:absolute;inset:0;pointer-events:none}
+.qr{width:min(210px,50vw);background:#fff;border-radius:14px;padding:6px}
+#chat{padding-top:18px}summary{cursor:pointer;font:700 1.4rem 'Mountains of Christmas',serif}
+#chatLog{height:210px;overflow:auto;text-align:left;overflow-wrap:anywhere}
+#chatForm{display:flex;gap:4px}
+.badge{background:#b8141d;color:#fff;border-radius:20px;padding:1px 9px;font:800 .85rem Nunito,sans-serif;vertical-align:middle}
+.line{display:flex;gap:6px;align-items:center}.line .txt{flex:1}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#14663a;padding:12px 20px;border-radius:14px;z-index:20;width:max-content;max-width:90vw;box-shadow:0 6px 20px #0008}
+dialog{border:3px solid #e0b44c;border-radius:20px;background:#fffaf0;color:#33141a;width:min(92vw,400px);text-align:center}
+dialog::backdrop{background:#050c1fcc}
+.bit{position:fixed;top:-20px;width:10px;height:16px;z-index:15;pointer-events:none;animation:conf linear forwards}
+@keyframes conf{to{transform:translate(var(--x),108vh) rotate(900deg)}}
+body.screen{font-size:1.35rem}body.screen .card{max-width:1180px}body.screen .opts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}body.screen .pic{max-height:46vh}
+body.screen .wide{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+@media(max-width:800px){body.screen .wide{display:block}}
+body.playing h1{font-size:1.5rem;margin:8px 0 0}body.playing .bar .av{margin-top:18px}
+body.screen .opts.faces{grid-template-columns:repeat(9,1fr)}body.screen .opts.chips{grid-template-columns:repeat(8,1fr)}body.screen .opts.chips button{font-size:1.1rem}body.screen .nums{grid-template-columns:repeat(10,1fr)}
+@media(prefers-reduced-motion:reduce){*,:before{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}.snow{display:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"><div class="stars"></div>
+<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice">
+<defs><g id="tree"><rect x="-5" y="-14" width="10" height="16" fill="#4b2f1c"/><path d="M0-112l25 38H13l22 32H18l24 32h-84l24-32h-17l22-32h-12z" fill="#174b3b"/><path d="M0-112l25 38-14-6-11 7-10-7-15 6z M-22-42l12-17 10 7 11-7 11 17-11-4-11 6-11-6z" fill="#f4f9ff"/></g></defs>
+<circle cx="640" cy="46" r="26" fill="#fff3cf"/><circle cx="640" cy="46" r="44" fill="#fff3cf" opacity=".13"/>
+<path d="M0 190Q130 100 300 170T620 150T800 175V300H0z" fill="#7f9fc6"/>
+<use href="#tree" x="70" y="185" transform="translate(28 74) scale(.6)"/><use href="#tree" x="500" y="175"/><use href="#tree" x="550" y="172" transform="translate(110 34) scale(.8)"/><use href="#tree" x="250" y="172" transform="translate(50 34) scale(.8)"/>
+<path d="M0 235Q180 160 400 220T800 205V300H0z" fill="#bcd2ea"/>
+<g transform="translate(330 165)"><rect width="92" height="52" fill="#6b3a22"/><path d="M-12 4L46-40l58 44z" fill="#fff"/><rect x="66" y="-42" width="13" height="26" fill="#7a4630"/><rect x="63" y="-46" width="19" height="7" fill="#fff"/><g class="win" fill="#ffd566"><rect x="12" y="15" width="19" height="17"/><rect x="62" y="15" width="19" height="17"/></g><rect x="38" y="20" width="17" height="32" fill="#b8141d"/><circle cx="46" cy="29" r="5" fill="none" stroke="#2f9d5c" stroke-width="3"/></g>
+<use href="#tree" x="140" y="232"/><use href="#tree" x="190" y="242" transform="translate(48 60) scale(.75)"/><use href="#tree" x="640" y="232"/><use href="#tree" x="720" y="240"/>
+<path d="M0 262Q220 215 430 256T800 244V300H0z" fill="#f4f9ff"/></svg></div>
 <div class="lights" id="lights"></div>
 <h1>Orkid's Christmas Quiz</h1>
 
 <div id="home">
   <form class="card" id="joinForm">
-    <h2>Join the party</h2>
-    <p>Pick your name</p><div class="opts" id="names"></div>
-    <div id="preview"></div>
-    <label class="btn green" for="photo">Take photo</label>
+    <h2 id="joinTitle">Join the party</h2>
+    <div id="nameStep"><p>Who are you?</p><div class="opts faces names" id="names"></div>
+      <input id="guest" maxlength="16" placeholder="Type your name" autocomplete="given-name" hidden></div>
+    <div id="cropBox" hidden>
+      <div class="crop"><canvas id="crop" width="240" height="240"></canvas><svg viewBox="0 0 100 100"><ellipse cx="50" cy="53" rx="27" ry="35" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 2.5"/></svg></div>
+      <p>Drag and zoom so your face fills the oval.</p>
+      <input type="range" id="zoom" min="1" max="4" step=".02" value="1" aria-label="Zoom">
+    </div>
+    <label class="btn green" id="photoBtn" for="photo">Take a photo</label>
     <input type="file" id="photo" accept="image/*" capture="user" hidden>
-    <button id="join">Join the quiz</button>
-    <p><small>Other players can see your name and photo.</small></p>
+    <div><button class="big" id="join">Join the quiz</button></div>
+    <p><small id="joinNote">You'll get a surprise Christmas accessory. Other players can see your name and photo.</small></p>
   </form>
-  <button class="gold" id="hostBtn">Quiz master</button>
-  <button class="gold" id="screenBtn">Big screen</button>
+  <div id="modes"><button class="plain small" id="hostBtn" type="button">Quiz master</button>
+  <button class="plain small" id="screenBtn" type="button">Big screen</button></div>
 </div>
 
 <div id="stage"></div>
 <div id="host"></div>
 <div id="editor"></div>
 <div id="board"></div>
-<div class="card" id="chat" hidden>
-  <h3>Chat</h3>
+<details class="card" id="chat" hidden>
+  <summary>Chat <span class="badge" id="unread" hidden></span></summary>
   <div id="chatLog"></div>
   <form id="chatForm"><input id="chatText" maxlength="200" placeholder="Say something festive" autocomplete="off"><button>Send</button></form>
-</div>
-<div id="toast" hidden></div>
+</details>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><form method="dialog"><h3 id="dlgT"></h3><p id="dlgP"></p><input id="dlgI"><button class="plain" value="no" formnovalidate type="button" id="dlgNo">Cancel</button><button value="yes" id="dlgYes">OK</button></form></dialog>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -85,124 +149,239 @@ import {getDatabase,ref,push,set,get,update,remove,onValue,serverTimestamp} from
 const app=initializeApp({apiKey:"AIzaSyBeaFpIx6pL8rd1ajlAGUPuJA6gXLYlYWE",authDomain:"orkidxmas.firebaseapp.com",
  databaseURL:"https://orkidxmas-default-rtdb.firebaseio.com",projectId:"orkidxmas",appId:"1:477086972751:web:133b94b5d1750c8027e33a"});
 const db=getDatabase(app), R=p=>ref(db,p);
+
+/* The name list. The first eight play; Orkid hosts but is still an answer option. */
+const NAMES=["Bruk","JJ","Jem","Amar","Mike","Harvey","Keinan","Samed","Orkid"], HOST="Orkid";
+
+/* ---------- small helpers ---------- */
 const $=id=>document.getElementById(id);
-function h(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);e.append(...kids.flat().filter(k=>k!=null&&k!==false));return e}
+function h(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);e.append(...kids.flat(9).filter(k=>k!=null&&k!==false));return e}
 const btn=(text,fn,cls="")=>h("button",{type:"button",textContent:text,className:cls,onclick:fn});
+/* Updates the page in place, so pictures don't flicker and animations play once. "k" keeps an element matched to itself. */
+function morph(parent,...kids){
+  const next=kids.flat(9).filter(k=>k!=null&&k!==false).map(k=>k instanceof Node?k:document.createTextNode(k)),old=[...parent.childNodes];
+  const keyed=new Map(old.filter(o=>o.k).map(o=>[o.k,o])),loose=old.filter(o=>!o.k);
+  const final=next.map(n=>{
+    const o=n.k?keyed.get(n.k):loose.shift();
+    if(!o||o.nodeName!==n.nodeName)return n;
+    if(n.nodeType===3){if(o.data!==n.data)o.data=n.data;return o}
+    for(const a of n.attributes)if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+    for(const a of [...o.attributes])if(!n.hasAttribute(a.name)&&a.name!=="open")o.removeAttribute(a.name);
+    for(const p of ["onclick","oninput","onchange"])o[p]=n[p];
+    morph(o,[...n.childNodes]);
+    if("value" in n&&n.type!=="file"&&o!==document.activeElement&&o.value!==n.value)o.value=n.value;
+    return o});
+  const keep=new Set(final);old.forEach(o=>keep.has(o)||o.remove());
+  final.forEach((n,i)=>{if(parent.childNodes[i]!==n)parent.insertBefore(n,parent.childNodes[i]||null)});
+}
 let toastT;function toast(m){$("toast").textContent=m;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,3500)}
 const safe=p=>p.catch(e=>{console.error(e);toast("That didn't work. Check the connection and database rules.")});
+/* One pop-up for questions and confirmations. Gives the typed text, true, or null. */
+function ask(title,{text="",input,type="text",ok="OK"}={}){return new Promise(done=>{
+  const d=$("dlg"),i=$("dlgI");let ans=null;
+  $("dlgT").textContent=title;$("dlgP").textContent=text;$("dlgP").hidden=!text;i.hidden=!input;i.value="";i.type=type;i.placeholder=input||"";$("dlgYes").textContent=ok;
+  d.firstElementChild.onsubmit=()=>{ans=input?i.value.trim()||null:true};$("dlgNo").onclick=()=>d.close();d.onclose=()=>done(ans);d.showModal()})}
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function confetti(n=70){if(still)return;for(let i=0;i<n;i++){const b=h("i",{className:"bit"});b.style.cssText=`left:${Math.random()*100}%;background:${["#e8bd55","#d8262c","#2f9d5c","#fff","#6fc4ff"][i%5]};--x:${Math.random()*160-80}px;animation-duration:${2+Math.random()*2.2}s;animation-delay:${Math.random()*.5}s`;b.onanimationend=()=>b.remove();document.body.append(b)}}
 
-const HAT='<svg viewBox="0 0 100 80"><path d="M14 62C20 20 52 0 74 14c12 8 18 22 18 34l-13-14c-2 10-1 18 2 28z" fill="#d8141c"/><rect x="8" y="56" width="80" height="18" rx="9" fill="#fff"/><circle cx="90" cy="50" r="10" fill="#fff"/></svg>';
-function avatar(src,size){const a=h("span",{className:"av",innerHTML:HAT});a.style.setProperty("--s",(size||72)+"px");a.prepend(h("img",{src:src||"",alt:""}));return a}
+/* ---------- accessories, drawn over a photo that fills 0-100 (face oval: 23-77 across, 18-88 down) ---------- */
+const holly='<path d="M0 0c-6-9-14-8-20-3 5 7 13 9 20 3zM0 0c6-9 14-8 20-3-5 7-13 9-20 3z" fill="#1f8a4c"/><circle cx="-3" r="3.6" fill="#e02b30"/><circle cx="4" cy="1" r="3.6" fill="#e02b30"/><circle cy="-5" r="3.6" fill="#e02b30"/>';
+const star=(x,y,r,f="#ffd34d")=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0-10l2.9 6.2 6.8.8-5 4.7 1.3 6.7L0 5.2l-6 3.2 1.3-6.7-5-4.7 6.8-.8z" fill="${f}" stroke="#a8741a" stroke-width=".7"/>`;
+const flip=s=>`${s}<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
+const ring=(n,r,f)=>Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI;return f((50+r*Math.sin(a)).toFixed(1),(50-r*Math.cos(a)).toFixed(1),i)}).join("");
+const cane='<path d="M34 16V-20q0-11 -10-11t-10 10" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M34 16V-20q0-11 -10-11t-10 10" fill="none" stroke="#d8262c" stroke-width="8" stroke-dasharray="5 6"/>';
+const ACC=[
+ ["Santa hat",'<path d="M21 15C24-18 48-38 72-28c15 6 22 20 23 34L80-2c-3 6-3 11-3 17z" fill="#d8262c"/><path d="M80-2c-6-9-14-13-22-14" fill="none" stroke="#a5131a" stroke-width="2"/><rect x="14" y="9" width="72" height="16" rx="8" fill="#fff" stroke="#dfe6ee"/><circle cx="95" cy="9" r="9" fill="#fff" stroke="#dfe6ee"/>'],
+ ["reindeer antlers",flip('<path d="M38 14C36-4 28-18 14-32M31-4C22-4 14-8 6-16M24-20c0-6 1-10 4-15" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M22 20C10 18 4 10 2 2c10 0 20 4 25 12z" fill="#a8703a"/><path d="M19 16C12 14 9 10 7 6c6 1 11 4 15 8z" fill="#f0b9a0"/>')+'<path d="M20 22Q50 4 80 22" fill="none" stroke="#b8141d" stroke-width="5"/>'],
+ ["elf hat",flip('<path d="M18 42C8 36-2 34-12 36c4 12 14 22 30 22z" fill="#2f9d5c"/>')+'<path d="M20 16C28-14 44-34 78-40c-8 8-6 14-4 22 3 12 6 22 6 34z" fill="#1f8a4c"/><path d="M14 24l6-16 10 8 10-10 10 9 10-9 10 10 10-8 6 16q-36-12-72 0z" fill="#d8262c"/><circle cx="80" cy="-41" r="6" fill="#ffd34d"/>'],
+ ["Santa beard",'<path d="M19 48C15 92 30 118 50 124c20-6 35-32 31-76-4 14-9 20-17 22-4 10-24 10-28 0-8-2-13-8-17-22z" fill="#fff" stroke="#d5dee8"/><path d="M50 63c-8-7-20-4-27 6 10 4 21 3 27-2 6 5 17 6 27 2-7-10-19-13-27-6z" fill="#fff" stroke="#c9d4e0"/><path d="M38 92q4 12 12 18M62 92q-4 12-12 18" fill="none" stroke="#d5dee8" stroke-width="2"/>'],
+ ["glowing Rudolph nose",'<circle cx="50" cy="57" r="17" fill="#ff3b30" opacity=".28"/><circle cx="50" cy="57" r="10.5" fill="#e0181f"/><circle cx="46.5" cy="53" r="3.2" fill="#fff" opacity=".85"/>'+flip('<path d="M28 18C14 20 2 12-4 0c14-4 28 2 36 12z" fill="#8a5a2b"/><path d="M22 14C13 14 7 9 3 4c9-1 16 3 21 8z" fill="#f0b9a0"/>')],
+ ["Christmas tree hat",'<rect x="43" y="6" width="14" height="12" fill="#7a4a26"/><path d="M50-50l17 23h-8l15 19h-9l17 20H18l17-20h-9l15-19h-8z" fill="#1f8a4c"/><path d="M36-24q14 7 26-3M29-5q20 8 42-3" fill="none" stroke="#ffd34d" stroke-width="2.4"/><circle cx="42" cy="-13" r="3.4" fill="#e02b30"/><circle cx="60" cy="-16" r="3.4" fill="#6fc4ff"/><circle cx="36" cy="6" r="3.4" fill="#6fc4ff"/><circle cx="52" cy="3" r="3.4" fill="#e02b30"/><circle cx="66" cy="6" r="3.4" fill="#ffd34d"/>'+star(50,-51,10)],
+ ["giant present bow",'<path d="M50 6C30-30 4-26 6-6s26 20 44 12zM50 6c20-36 46-32 44-12S68 14 50 6z" fill="#d8262c"/><path d="M50 6C36-12 20-14 18-5s16 12 32 11zM50 6c14-18 30-20 32-11S66 7 50 6z" fill="#a5131a"/><path d="M46 8L30 28l12-2 4 8 6-24zM54 8l16 20-12-2-4 8-6-24z" fill="#d8262c"/><circle cx="50" cy="5" r="9" fill="#ffd34d"/>'],
+ ["snowman hat and carrot nose",'<rect x="28" y="-34" width="44" height="46" rx="3" fill="#23262e"/><rect x="28" y="-4" width="44" height="10" fill="#d8262c"/><rect x="12" y="8" width="76" height="10" rx="5" fill="#23262e"/><g transform="translate(62 0)">'+holly+'</g><path d="M46 52l36 8-36 5c-5-3-5-10 0-13z" fill="#f28a1e"/><path d="M56 55v4M65 58v3" stroke="#c2660d" stroke-width="1.6"/>'],
+ ["star boppers",flip('<path d="M34 12C32-2 24-6 20-18" fill="none" stroke="#c0c8d4" stroke-width="3" stroke-dasharray="3 1.5"/>'+star(18,-26,14))+'<path d="M17 28Q50-6 83 28" fill="none" stroke="#d8262c" stroke-width="6"/>'],
+ ["festive wreath",'<circle cx="50" cy="50" r="52" fill="none" stroke="#14663a" stroke-width="12"/>'+ring(28,52,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${i%2?"#1f8a4c":"#2f9d5c"}"/>`)+ring(9,52,(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#e02b30"/>`)+'<path d="M50 102c-12-13-26-11-25 0s14 11 25 0c12-13 26-11 25 0s-14 11-25 0zM47 104l-9 17 9-3 3-12 3 12 9 3-9-17z" fill="#d8262c"/>'],
+ ["tangle of fairy lights",'<circle cx="50" cy="50" r="51" fill="none" stroke="#1d4a34" stroke-width="3"/>'+ring(14,54,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="9" fill="${["#ff5a52","#ffd34d","#4fdc85","#6fc4ff"][i%4]}" opacity=".35"/><circle cx="${x}" cy="${y}" r="5.4" fill="${["#ff5a52","#ffd34d","#4fdc85","#6fc4ff"][i%4]}"/>`)+'<path d="M12 22Q50-4 88 22" fill="none" stroke="#1d4a34" stroke-width="3"/><circle cx="32" cy="13" r="5" fill="#4fdc85"/><circle cx="50" cy="9" r="5" fill="#ff5a52"/><circle cx="68" cy="13" r="5" fill="#ffd34d"/>'],
+ ["candy cane headband",flip(cane)+'<path d="M16 28Q50-2 84 28" fill="none" stroke="#1f8a4c" stroke-width="6"/>'],
+ ["fluffy earmuffs",'<path d="M12 46C10-14 90-14 88 46" fill="none" stroke="#b8141d" stroke-width="6"/>'+flip('<circle cx="11" cy="50" r="15" fill="#fff" stroke="#d5dee8" stroke-width="2"/><circle cx="11" cy="50" r="8" fill="#ffd9dc"/>')],
+ ["Christmas pudding hat",'<path d="M14 18C12-22 34-34 50-34s38 12 36 52q-36 10-72 0z" fill="#5e3219"/><path d="M20-8C28-28 42-34 50-34s22 6 30 26c-5 8-9 2-13 0-4 8-10 8-13 1-5 9-11 8-14 0-5 5-14 9-20-1z" fill="#fff7e6"/><circle cx="32" cy="8" r="2.6" fill="#2e160a"/><circle cx="52" cy="12" r="2.6" fill="#2e160a"/><circle cx="70" cy="6" r="2.6" fill="#2e160a"/><g transform="translate(50 -36) scale(1.1)">'+holly+'</g>'],
+ ["cracker crown",'<path d="M16 22l-4-40 15 17 11-23 12 21 12-21 11 23 15-17-4 40q-34-12-68 0z" fill="#8a3fb0" stroke="#6b2b8c"/><path d="M17 16q33-12 66 0" fill="none" stroke="#ffd34d" stroke-width="3"/>'],
+ ["bobble hat and scarf",'<path d="M16 16C14-20 34-28 50-28s36 8 34 44z" fill="#2f7fd6"/><path d="M19 0l8-7 8 7 8-7 7 7 7-7 8 7 8-7 8 7" fill="none" stroke="#fff" stroke-width="3"/><rect x="12" y="9" width="76" height="14" rx="7" fill="#fff" stroke="#d5dee8"/><circle cx="50" cy="-32" r="10" fill="#fff" stroke="#d5dee8"/><path d="M12 84q38 24 76 0l2 13q-40 24-80 0z" fill="#d8262c"/><path d="M62 98l16-5 6 32-15 3z" fill="#b8141d"/><path d="M66 112l15-4" stroke="#fff" stroke-width="3"/>'],
+ ["party glasses",flip('<circle cx="33" cy="46" r="13.5" fill="#1f8a4c55" stroke="#d8262c" stroke-width="5"/><path d="M20 42L4 36" stroke="#d8262c" stroke-width="4"/><g transform="translate(24 31) scale(.7)">'+holly+'</g>')+'<path d="M45 44q5-4 10 0" fill="none" stroke="#d8262c" stroke-width="5"/>'],
+ ["angel halo and wings",flip('<path d="M6 62C-8 40-26 38-34 46c4 3 6 6 7 9-5 0-8 2-10 5 6 1 9 4 11 8-4 1-6 3-7 6 14 4 28 2 41-4z" fill="#fff" stroke="#cfdbe8" stroke-width="1.5"/>')+'<ellipse cx="50" cy="-8" rx="29" ry="8" fill="none" stroke="#fff3b8" stroke-width="9" opacity=".5"/><ellipse cx="50" cy="-8" rx="29" ry="8" fill="none" stroke="#ffd34d" stroke-width="5"/>'],
+ ["gingerbread friend",'<g fill="#b8702f"><circle cx="50" cy="-28" r="13"/><rect x="24" y="-18" width="52" height="12" rx="6"/><path d="M39-18h22l4 34H53l-3-10-3 10H35z"/></g><circle cx="45.500" cy="-30" r="1.8" fill="#fff"/><circle cx="54.500" cy="-30" r="1.8" fill="#fff"/><path d="M44-24q6 5 12 0" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="50" cy="-11" r="2.300" fill="#e02b30"/><circle cx="50" cy="-3" r="2.300" fill="#2f9d5c"/><path d="M28-16v8M72-16v8" stroke="#fff" stroke-width="2"/>'],
+ ["robin on your head",'<path d="M22-2L4-12l4 14z" fill="#7a5230"/><ellipse cx="46" cy="-8" rx="28" ry="21" fill="#8f6238"/><path d="M52 12c18-1 26-14 20-28-14-4-24 4-26 16-1 6 1 10 6 12z" fill="#e8492a"/><circle cx="66" cy="-26" r="13" fill="#8f6238"/><path d="M60-20c4-6 12-6 18-2-1 8-10 12-18 2z" fill="#e8492a"/><circle cx="69" cy="-29" r="2.400" fill="#1a1a1a"/><path d="M78-28l11 4-11 3z" fill="#f2b13a"/><path d="M24-10q14-10 24 2-10 12-24-2z" fill="#6b4423"/><path d="M42 12v8M54 12v8" stroke="#a8703a" stroke-width="3"/>']
+];
+function avatar(p,size=72){
+  const a=h("span",{className:"av"},p?.photo?h("img",{src:p.photo,alt:""}):h("span",{className:"ini",textContent:(p?.name||"?")[0]}));
+  a.style.setProperty("--s",size+"px");
+  if(p?.acc!=null&&ACC[p.acc])a.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 100 100" aria-hidden="true">${ACC[p.acc][1]}</svg>`);
+  return a}
 
-for(let i=0;i<18;i++)$("lights").append(h("i"));
-for(let i=0;i<35;i++){const s=h("i",{className:"snow"});s.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s;scale:${.4+Math.random()}`;document.body.append(s)}
+for(let i=0;i<20;i++)$("lights").append(h("i"));
+for(let i=0;i<34;i++){const s=h("i",{className:"snow"});s.style.cssText=`left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*15}s;scale:${.4+Math.random()}`;document.body.append(s)}
 
-let uid,offset=0,mode="home",players={},state={phase:"lobby"},scores={},chat={},frozen={},settings={},banned=false,answers={},mine=null,quiz=null,roster={},myKey=null,chosenName=null,draft="",stopAns,stopMine,watched;
+/* ---------- live data and lookups ---------- */
+let uid,offset=0,mode="home",players={},state={phase:"lobby"},scores={},chat={},frozen={},settings={},banned=false,answers={},mine=null,quiz=null,roster={},myKey=null,stopAns,stopMine,watched;
 const now=()=>Date.now()+offset;
 const total=id=>Object.values(scores[id]||{}).reduce((a,b)=>a+b,0);
-const keyOf=name=>Object.keys(roster).find(k=>roster[k].name.toLowerCase()===String(name||"").trim().toLowerCase());
+const same=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
+const keyOf=name=>Object.keys(roster).find(k=>same(roster[k].name,name));
+const rosterKeys=()=>Object.keys(roster).sort((a,b)=>(roster[a].o??99)-(roster[b].o??99)||(a<b?-1:1));
+const person=k=>players[k]||(roster[k]&&{...roster[k],acc:roster[k].host?0:null})||{name:"?"};
 const ranked=()=>Object.keys(players).sort((a,b)=>total(b)-total(a)||players[a].name.localeCompare(players[b].name));
+const rank=id=>1+Object.keys(players).filter(k=>total(k)>total(id)).length;
 const isOpen=()=>state.phase==="open"||(state.phase==="closing"&&now()<state.lockAt);
+const isPage=t=>t==="numbers"||t==="songs";
+const left=()=>Math.min(5,Math.max(0,Math.ceil((state.lockAt-now())/1000)));
 
 /* ---------- joining ---------- */
-let photo=null;
-$("photo").onchange=e=>{const f=e.target.files[0];if(f)shrink(f,200,true).then(d=>{photo=d;$("preview").replaceChildren(avatar(d,130))},()=>toast("Couldn't read that photo"))};
-function shrink(file,max,square){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{
-  const c=document.createElement("canvas");
-  if(square){const s=Math.min(img.width,img.height);c.width=c.height=max;c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,max,max)}
-  else{const k=Math.min(1,max/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height)}
-  URL.revokeObjectURL(img.src);ok(c.toDataURL("image/jpeg",.7))};img.onerror=no;img.src=URL.createObjectURL(file)})}
-$("joinForm").onsubmit=e=>{e.preventDefault();
+let chosen=null,retake=false,pic=null,cx=0,cy=0;
+const drawCrop=()=>{const c=$("crop"),x=c.getContext("2d"),k=240/Math.min(pic.width,pic.height)*$("zoom").value,w=pic.width*k,t=pic.height*k;
+  const mx=(w-240)/2,my=(t-240)/2;cx=Math.max(-mx,Math.min(mx,cx));cy=Math.max(-my,Math.min(my,cy));x.drawImage(pic,cx-mx,cy-my,w,t)};
+$("photo").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const i=new Image();
+  i.onload=()=>{pic=i;cx=cy=0;$("zoom").value=1;$("cropBox").hidden=false;$("photoBtn").textContent="Retake photo";drawCrop()};
+  i.onerror=()=>toast("Couldn't read that photo");i.src=URL.createObjectURL(f)};
+$("zoom").oninput=drawCrop;
+{let p=null;const c=$("crop");c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);p=[e.clientX,e.clientY]};c.onpointerup=c.onpointercancel=()=>p=null;
+ c.onpointermove=e=>{if(!p)return;cx+=e.clientX-p[0];cy+=e.clientY-p[1];p=[e.clientX,e.clientY];drawCrop()}}
+function shrink(file,max){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{
+  const c=document.createElement("canvas"),k=Math.min(1,max/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(img.src);ok(c.toDataURL("image/jpeg",.75))};img.onerror=no;img.src=URL.createObjectURL(file)})}
+/* Claims an accessory nobody else has. The database refuses a second claim on the same one. */
+async function claimHat(){
+  const taken=(await get(R("hats"))).val()||{},own=Object.keys(taken).find(n=>taken[n]===uid);if(own!=null)return+own;
+  const free=ACC.map((_,i)=>i).filter(i=>i&&!taken[i]);
+  while(free.length){const n=free.splice(Math.random()*free.length|0,1)[0];try{await set(R("hats/"+n),uid);return n}catch{}}
+  return 1+Math.random()*(ACC.length-1)|0;
+}
+$("joinForm").onsubmit=async e=>{e.preventDefault();
   if(!uid)return toast("Still connecting, try again");
-  if(!chosenName||!roster[chosenName]||!photo)return toast("Pick your name and take a photo first");
-  safe(set(R("players/"+chosenName),{name:roster[chosenName].name,photo,uid}))};
-function renderNames(){
-  if(players[chosenName])chosenName=null;
-  const free=Object.entries(roster).filter(([k,p])=>!p.host&&!players[k]);
-  $("names").replaceChildren(...free.map(([k,p])=>btn(p.name,()=>{chosenName=k;renderNames()},k===chosenName?"sel":"")),free.length?"":h("p",{textContent:"No names free yet. Ask the quiz master."}));
+  if(!pic)return toast("Take a photo first");
+  const photo=$("crop").toDataURL("image/jpeg",.8);
+  if(retake){retake=false;await safe(set(R(`players/${myKey}/photo`),photo));return render()}
+  const guest=chosen==="+",name=guest?$("guest").value.trim().replace(/\s+/g," "):roster[chosen]?.name;
+  if(!name)return toast(guest?"Type your name first":"Pick your name first");
+  if(guest&&(keyOf(name)||Object.values(players).some(p=>same(p.name,name))))return toast("That name is already on the list");
+  $("join").disabled=true;
+  try{const acc=await claimHat();await set(R("players/"+(guest?"g_"+uid:chosen)),{name,photo,uid,acc});confetti();scrollTo(0,0)}
+  catch(err){console.error(err);toast("Couldn't join. Someone may have just taken that name.")}
+  $("join").disabled=false};
+function renderJoin(){
+  if(players[chosen])chosen=null;
+  $("nameStep").hidden=$("modes").hidden=$("joinNote").hidden=retake;
+  $("joinTitle").textContent=retake?"New photo":"Join the party";$("join").textContent=retake?"Use this photo":"Join the quiz";
+  $("guest").hidden=chosen!=="+";
+  const free=rosterKeys().filter(k=>!roster[k].host&&!players[k]),choose=k=>()=>{chosen=k;renderJoin();if(k==="+")$("guest").focus()};
+  morph($("names"),free.map(k=>btn(roster[k].name,choose(k),k===chosen?"sel":"")),btn("Someone else",choose("+"),chosen==="+"?"sel":""));
 }
 
 /* ---------- player and big screen ---------- */
 function render(){
   myKey=Object.keys(players).find(k=>players[k].uid===uid)||null;
+  if(!myKey)retake=false;
   const playing=mode==="home"&&myKey&&!banned;
-  $("home").hidden=mode!=="home"||playing||banned;
-  renderNames();watchAnswers();
+  document.body.classList.toggle("screen",mode==="screen");document.body.classList.toggle("playing",!!playing||mode==="host");
+  $("home").hidden=mode!=="home"||banned||(playing&&!retake);
+  if(!$("home").hidden)renderJoin();
+  watchAnswers();
   $("chat").hidden=!(playing||mode==="host");
   const off=!!(frozen[myKey]||settings.chatOff)&&mode!=="host";
-  $("chatText").disabled=$("chatForm").lastChild.disabled=off;
+  $("chatText").disabled=$("chatForm").lastElementChild.disabled=off;
   $("chatText").placeholder=off?"Chat is paused":"Say something festive";
-  if(banned&&mode==="home")$("stage").replaceChildren(h("div",{className:"card"},h("h2",{textContent:"You have been removed by the quiz master"})));
-  else if(mode==="screen"||playing)renderStage();
-  else $("stage").replaceChildren();
+  if(banned&&mode==="home")morph($("stage"),h("div",{className:"card",k:"ban"},h("h2",{textContent:"You have been removed by the quiz master"})));
+  else if(mode==="screen"||(playing&&!retake))renderStage();
+  else morph($("stage"));
   renderBoard();
   if(mode==="host")renderHost();
 }
-const listy=t=>t==="mc"||t==="rather";
-function choicesFor(q){return listy(q.type)?(q.choices||[]).map((t,i)=>({key:String(i),label:t})):Object.entries(roster).map(([k,p])=>({key:k,label:p.name,photo:players[k]?.photo||p.photo}))}
+/* The answer buttons for a question. Guests who add themselves play, but aren't answer options. */
+function choicesFor(q){return q.type==="mc"?(q.choices||[]).map((t,i)=>({key:String(i),label:t})):(q.opts||rosterKeys()).map(k=>({key:k,label:person(k).name,p:person(k)}))}
 function label(q,v){
   if(q.type==="text")return v||"";
-  if(q.type==="numbers")return String(v||"").split(",").map((n,i)=>`${i+1}: ${n||"-"}`).join(", ");
+  if(isPage(q.type))return String(v||"").split(",").map((n,i)=>`${i+1}: ${n?(q.type==="songs"?person(n).name:n):"-"}`).join(", ");
   return String(v||"").split(",").filter(Boolean).map(k=>choicesFor(q).find(c=>c.key===k)?.label||"?").join(" and ");
 }
 const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"").replace(/^the/,"");
 function close1(a,b){if(a===b)return true;if(b.length<6||Math.abs(a.length-b.length)>1)return false;let i=0;while(a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)}
 function points(type,a,c){
   if(!a||!c)return 0;
-  if(type==="numbers"){const x=a.split(",");return c.split(",").filter((n,i)=>n!==""&&x[i]===n).length*100}
-  if(type==="match")return a.split(",").filter(k=>c.split(",").includes(k)).length*50;
+  if(isPage(type)){const x=a.split(",");return c.split(",").filter((n,i)=>n!==""&&x[i]===n).length*100}
+  if(type==="match"||type==="vote")return a.split(",").filter(k=>c.split(",").includes(k)).length*50;
   if(type==="text")return c.split("|").some(t=>close1(norm(a),norm(t)))?100:0;
   return a===c?100:0;
 }
-let picks=[],picksFor="",drawn="";
+const HOW={match:"Each photo is two of us blended together. Pick both people. You get 50 points for each one you spot.",
+ vote:"There is no right answer. Pick the two people you think everyone else will pick. You get 50 points for each pick in the group's top two.",
+ mc:"Pick the right answer for 100 points.",text:"Type the right answer for 100 points.",players:"Pick the right person for 100 points.",
+ numbers:"Every answer is a single digit from 0 to 9. Scroll back and change any answer until they are locked in. 100 points each.",
+ songs:"Look at the album cover and pick whose favourite song it is. Scroll back and change any answer until they are locked in. 100 points each."};
+let picks=[],picksFor="",draft="",effect=null;
 function renderStage(){
-  const s=state,out=[];
+  const s=state,out=[],home=mode==="home",page=isPage(s.type);
   if(picksFor!==s.qid){picksFor=s.qid;picks=[];draft=""}
-  const sig=[s.qid,s.phase,!!frozen[myKey],mode].join();
-  if(document.activeElement?.id==="typed"&&sig===drawn)return;
-  const typing=document.activeElement?.id==="typed";drawn=sig;
-  if(mode==="home")out.push(h("div",{},avatar(players[myKey].photo,64),h("div",{textContent:`${players[myKey].name}: ${total(myKey)} points`})));
-  if(frozen[myKey])out.push(h("div",{className:"card",textContent:"You are frozen. You can't answer or chat until the quiz master thaws you."}));
-  if(s.phase==="lobby")out.push(h("div",{className:"card"},h("h2",{textContent:`In the lobby (${Object.keys(players).length})`}),people()));
-  else if(s.phase==="intro")out.push(h("div",{className:"card"},h("h2",{textContent:s.round}),h("p",{textContent:"Get ready for the next round"})));
-  else if(s.phase==="final")out.push(h("div",{className:"card"},h("h2",{textContent:"Final results"}),h("div",{className:"people"},ranked().slice(0,3).map((id,i)=>h("div",{className:"person"},h("h2",{textContent:["1st","2nd","3rd"][i]}),avatar(players[id].photo,i?70:100),h("div",{textContent:`${players[id].name} ${total(id)}`}))))));
-  else{
-    const locked=mode!=="home"||!isOpen()||!!frozen[myKey],reveal=s.phase==="reveal";
-    const subjectMe=s.type==="rather"&&keyOf(s.subject)===myKey&&mode==="home";
-    const card=h("div",{className:"card"},h("small",{textContent:`${s.round}, question ${s.num} of ${s.total}`}),
-      h("h2",{textContent:s.type==="rather"?(subjectMe?"Your turn: would you rather...":`${s.subject}, would you rather...`):s.text}),
-      s.type==="rather"&&h("p",{textContent:subjectMe?"Pick your honest answer":`Guess what ${s.subject} will pick`}),
+  if(home)out.push(h("div",{className:"bar",k:"bar"},avatar(players[myKey],54),h("span",{textContent:players[myKey].name}),h("span",{className:"pts",textContent:total(myKey)+" points"})));
+  else out.push(h("div",{k:"exit"},btn("Leave big screen",()=>{setMode("home");document.fullscreenElement&&document.exitFullscreen()},"plain small")));
+  if(home&&frozen[myKey])out.push(h("div",{className:"card",k:"ice",textContent:"You are frozen. You can't answer or chat until the quiz master thaws you."}));
+  if(s.phase==="lobby"){
+    if(home)out.push(h("div",{className:"card",k:"hat"},h("h2",{textContent:"You're in!"}),avatar(players[myKey],150),h("p",{textContent:`Your accessory: ${ACC[players[myKey].acc]?.[0]||"Christmas spirit"}`}),btn("Change photo",()=>{retake=true;pic=null;$("cropBox").hidden=true;$("photoBtn").textContent="Take a photo";render()},"plain small")));
+    const n=Object.keys(players).length;
+    out.push(h("div",{className:"card",k:"lobby"},h("h2",{textContent:n?`${n} at the party`:"Waiting for the first guest"}),
+      h("div",{className:home?"":"wide"},!home&&h("div",{innerHTML:QR+"<p>Scan to join</p>"}),people()),h("p",{textContent:"The quiz starts soon"})));
+  }else if(s.phase==="intro")out.push(h("div",{className:"card",k:"intro"+s.round},h("h2",{textContent:s.round}),h("p",{textContent:s.how||""}),h("h3",{textContent:"Get ready"})));
+  else if(s.phase==="final"){
+    const top=ranked().slice(0,3);
+    out.push(h("div",{className:"card",k:"final"},h("h2",{textContent:"The winners"}),h("div",{className:"podium"},[1,0,2].filter(i=>top[i]).map(i=>h("div",{className:"step p"+(i+1)},avatar(players[top[i]],i?64:92),h("div",{textContent:players[top[i]].name}),h("div",{textContent:total(top[i])+" points"}),h("div",{className:"block",textContent:["1st","2nd","3rd"][rank(top[i])-1]}))))));
+  }else{
+    const locked=!home||!isOpen()||!!frozen[myKey],reveal=s.phase==="reveal",right=String(s.correct||"").split(",");
+    const save=v=>{mine=v;safe(set(R(`answers/${s.qid}/${myKey}`),v));render()};
+    const card=h("div",{className:"card",k:s.qid},h("div",{className:"eyebrow",textContent:s.round+(page?"":` · Question ${s.num} of ${s.total}`)}),h("h2",{textContent:s.text}),
       s.img&&h("img",{className:"pic",src:s.img,alt:""}),
-      s.phase==="closing"&&h("div",{className:"count",id:"count"}),
-      s.phase==="locked"&&h("h3",{textContent:"Answers are locked"}));
-    if(s.type==="numbers"){
-      const cur=mine?mine.split(","):[],right=String(s.correct||"").split(",");
-      (s.items||[]).forEach((t,i)=>card.append(h("div",{className:"q"},h("b",{textContent:`${i+1}. ${t}`}),h("div",{className:"nums"},[0,1,2,3,4,5,6,7,8,9].map(n=>{
-        const b=btn(String(n),()=>{if(!isOpen())return;const a=(mine||"").split(",");while(a.length<s.items.length)a.push("");a[i]=String(n);mine=a.join(",");safe(set(R(`answers/${s.qid}/${myKey}`),mine));render()},reveal&&right[i]===String(n)?"right":cur[i]===String(n)?"sel":"");
-        b.disabled=locked;return b})))));
+      s.phase==="closing"&&isOpen()&&h("div",{className:"count",k:"count",textContent:left()}));
+    const status=s.phase==="locked"||(s.phase==="closing"&&!isOpen())?"Answers are locked":"";
+    if(page){
+      const cur=(mine||"").split(","),names=s.type==="songs"?choicesFor(s):[0,1,2,3,4,5,6,7,8,9].map(n=>({key:String(n),label:String(n)}));
+      (s.items||[]).forEach((t,i)=>{
+        const done=reveal&&i<(s.shown||0),ok=cur[i]&&cur[i]===right[i];
+        card.append(h("div",{className:"q",id:"item"+i,k:"item"+i},h("b",{textContent:s.type==="songs"?t.q:`${i+1}. ${t.q}`}),t.img&&h("img",{className:"pic",src:t.img,alt:""}),
+          h("div",{className:(s.type==="songs"?"opts chips":"nums")+(locked&&(home||reveal)?" dim":"")},names.map(o=>{
+            const b=btn(o.label,()=>{if(!isOpen())return;const a=(mine||"").split(",");while(a.length<s.n)a.push("");a[i]=o.key;save(a.join(","))},done&&right[i]===o.key?"right":home&&cur[i]===o.key?(done?"wrong":"sel"):"");
+            b.disabled=locked;return b})),
+          done&&home&&h("span",{className:"tag"+(ok?"":" no"),textContent:ok?"+100 points":"No points"})))});
+      if(!reveal&&!status)card.append(h("p",{k:"n",textContent:home?`${cur.filter(Boolean).length} of ${(s.items||[]).length} answered. You can still change any of them.`:`${(s.items||[]).length} of ${s.n} questions out`}));
     }else if(s.type==="text"){
-      const i=h("input",{id:"typed",maxLength:60,placeholder:"Type your answer",autocomplete:"off",value:draft||mine||"",disabled:locked,
-        oninput:e=>{draft=e.target.value;if(isOpen())safe(set(R(`answers/${s.qid}/${myKey}`),draft))}});
-      if(mode==="home")card.append(i,h("p",{textContent:"Saves as you type"}));
+      if(home)card.append(h("input",{id:"typed",maxLength:60,placeholder:"Type your answer",autocomplete:"off",value:draft||mine||"",disabled:locked,
+        oninput:e=>{draft=e.target.value;if(isOpen())safe(set(R(`answers/${s.qid}/${myKey}`),draft))}}),h("p",{textContent:"Saves as you type. Capitals and spaces don't matter."}));
     }else{
-      const need=s.type==="match"?2:1,chosen=picks.length||!mine?picks:mine.split(",");
-      if(need===2)card.append(h("p",{textContent:"Pick TWO people (50 points each)"}));
-      card.append(h("div",{className:"opts"},choicesFor(s).map(c=>{
-        const right=reveal&&String(s.correct||"").split(",").includes(c.key);
-        const b=btn("",()=>pick(c.key,need),(right?"right":chosen.includes(c.key)?"sel":""));
-        b.append(c.photo?avatar(c.photo,48):"",h("div",{textContent:c.label}));
+      const two=s.type==="match"||s.type==="vote",sel=picks.length||!mine?picks:mine.split(",");
+      if(two&&!reveal)card.append(h("p",{textContent:s.type==="vote"?"Pick the two people you think most others will pick":"Pick two people, 50 points each"}));
+      card.append(h("div",{className:"opts"+(s.type==="mc"?"":" faces")+(locked&&(home||reveal)?" dim":"")},choicesFor(s).map(c=>{
+        const good=reveal&&right.includes(c.key),b=btn("",()=>pick(c.key,two?2:1),good?"right":home&&sel.includes(c.key)?(reveal?"wrong":"sel"):"");
+        if(c.p)b.append(avatar(c.p,46));
+        b.append(h("div",{textContent:c.label}));
+        if(reveal&&s.type==="vote"){const n=s.tally?.[c.key]||0;b.append(h("small",{textContent:n+(n===1?" vote":" votes")}))}
         b.disabled=locked;return b})));
     }
+    if(status)card.append(h("h3",{k:"st",textContent:status}));
     if(reveal){
-      if(s.type!=="numbers")card.append(h("h3",{textContent:"Answer: "+(s.type==="text"?String(s.correct).split("|")[0]:label(s,s.correct)||"not set")}));
-      if(mode==="home"&&!subjectMe){const p=scores[myKey]?.[s.qid]||0;card.append(h("h2",{textContent:p?`+${p} points`:"No points this time"}))}
-    }else if(mine&&mode==="home"&&!["numbers","text"].includes(s.type))card.append(h("p",{textContent:"Answer saved: "+label(s,mine)}));
+      if(!page)card.append(h("h3",{k:"ans",id:"ans",textContent:s.type==="vote"?"Most popular: "+right.map(k=>person(k).name).join(", "):"Answer: "+(s.type==="text"?s.correct.split("|")[0]:label(s,s.correct))}));
+      if(home){const p=points(s.type,mine,s.correct);card.append(h("h2",{k:"pts",textContent:page?`${p} points this round`+(s.shown<s.n?" so far":""):p?`+${p} points`:"No points this time"}))}
+    }else if(mine&&home&&s.type!=="text"&&!page)card.append(h("p",{k:"saved",textContent:"Answer saved: "+label(s,mine)}));
     out.push(card);
   }
-  $("stage").replaceChildren(...out);
-  if(typing&&$("typed")&&!$("typed").disabled)$("typed").focus();
-  tick();
+  morph($("stage"),out);
+  if(effect){const e=effect;effect=null;if(e.to)setTimeout(()=>$(e.to)?.scrollIntoView({behavior:still?"auto":"smooth",block:e.to==="ans"?"end":e.to==="board"?"start":"center"}),60);else if(e.top)scrollTo({top:0});
+    if(e.party&&(!home||e.party==="all"||points(s.type,mine,s.correct)>0&&(!page||(mine||"").split(",")[s.shown-1]===String(s.correct).split(",")[s.shown-1])))setTimeout(confetti,e.party==="all"?3300:250)}
 }
+/* Works out what just changed, so the page can scroll to it or celebrate it. */
+function stateChanged(a,b){
+  if(b.phase==="final"&&a.phase!=="final")return{top:1,party:"all"};
+  if(b.phase==="reveal"&&(a.phase!=="reveal"||a.shown!==b.shown))return{to:isPage(b.type)?"item"+(b.shown-1):"ans",party:1};
+  if(a.qid!==b.qid||(a.phase!==b.phase&&["lobby","intro"].includes(b.phase)))return{top:1};
+  if((b.items||[]).length>(a.items||[]).length)return{to:"item"+(b.items.length-1)};
+  if(b.board&&!a.board)return{to:"board"};
+  return null}
 function pick(key,need){
   if(!isOpen())return;
   const cur=mine&&!picks.length?mine.split(","):picks;
@@ -210,49 +389,62 @@ function pick(key,need){
   if(picks.length===need)safe(set(R(`answers/${state.qid}/${myKey}`),[...picks].sort().join(",")));
   render();
 }
-function people(){return h("div",{className:"people"},Object.entries(players).map(([id,p])=>h("div",{className:"person"+(frozen[id]?" ice":"")},avatar(p.photo),h("div",{textContent:p.name}))))}
+function people(){return h("div",{className:"people"},Object.entries(players).map(([id,p])=>h("div",{className:"person"+(frozen[id]?" ice":""),k:id},avatar(p),h("div",{textContent:p.name}))))}
 function renderBoard(){
-  const show=mode==="host"||((mode==="screen"||myKey)&&!banned&&(state.board||state.phase==="final"));
-  $("board").replaceChildren(...(show?[h("div",{className:"card"},h("h2",{textContent:"Leaderboard"}),ranked().map((id,i)=>h("div",{className:"row"},h("span",{textContent:i+1+"."}),avatar(players[id].photo,38),h("span",{textContent:players[id].name+(frozen[id]?" (frozen)":"")}),h("b",{textContent:total(id)}),
-    mode==="host"&&[btn("+100",()=>adjust(id,100),"small green"),btn("-100",()=>adjust(id,-100),"small gold"),btn(frozen[id]?"Thaw":"Freeze",()=>safe(set(R("frozen/"+id),frozen[id]?null:true)),"small"),btn("Kick",()=>kick(id),"small")])))]:[]));
+  const show=mode==="host"||((mode==="screen"||(myKey&&!retake))&&!banned&&(state.board||state.phase==="final"));
+  morph($("board"),show&&h("div",{className:"card"+(mode!=="host"&&state.phase==="final"?" late":""),k:"b"+(state.phase==="final")},h("h2",{textContent:"Leaderboard"}),ranked().map(id=>h("div",{className:"row"+(mode==="home"&&id===myKey?" me":""),k:id},h("span",{className:"rank",textContent:rank(id)}),avatar(players[id],42),h("span",{textContent:players[id].name+(frozen[id]?" (frozen)":"")}),h("b",{className:"pts",textContent:total(id)}),
+    mode==="host"&&h("div",{style:"width:100%"},btn("+50",()=>adjust(id,50),"small green"),btn("-50",()=>adjust(id,-50),"small gold"),btn(frozen[id]?"Thaw":"Freeze",()=>safe(set(R("frozen/"+id),frozen[id]?null:true)),"small plain"),btn("Kick",()=>kick(id),"small"))))));
 }
 const adjust=(id,n)=>safe(set(R(`scores/${id}/manual`),(scores[id]?.manual||0)+n));
-function kick(k){if(confirm(`Remove ${players[k].name} and ban that phone?`))safe(update(ref(db),{["banned/"+players[k].uid]:true,["players/"+k]:null,["scores/"+k]:null,["frozen/"+k]:null}))}
+const freeHat=k=>players[k]?.acc!=null?{["hats/"+players[k].acc]:null}:{};
+async function kick(k){if(await ask(`Remove ${players[k].name}?`,{text:"This also blocks their phone from joining again.",ok:"Remove"}))safe(update(ref(db),{["banned/"+players[k].uid]:true,["players/"+k]:null,["scores/"+k]:null,["frozen/"+k]:null,...freeHat(k)}))}
 
 function peoplePanel(){
-  return h("div",{className:"card"},h("h2",{textContent:"People"}),h("p",{textContent:"Reset frees a name so it can be picked again. The score is kept."}),
-    Object.entries(roster).map(([k,p])=>h("div",{className:"row"},h("span",{textContent:p.name+(p.host?" (host)":players[k]?" (joined)":" (not joined)")}),h("b",{},
-      h("label",{className:"btn small gold"},p.photo?"Change photo":"Add photo",h("input",{type:"file",accept:"image/*",hidden:true,onchange:e=>shrink(e.target.files[0],200,true).then(d=>safe(set(R(`roster/${k}/photo`),d)),()=>toast("Couldn't read that photo"))})),
-      players[k]&&btn("Reset",()=>safe(set(R("players/"+k),null)),"small"),
-      !p.host&&btn("Remove",()=>{if(confirm(`Remove ${p.name} from the list?`))safe(update(ref(db),{["roster/"+k]:null,["players/"+k]:null,["scores/"+k]:null,["frozen/"+k]:null}))},"small")))),
-    btn("Add a name",()=>{const n=(prompt("Name")||"").trim().slice(0,20);if(!n)return;if(keyOf(n))return toast("That name is already there");safe(set(push(R("roster")),{name:n}))},"green"),
-    btn("Unban everyone",()=>safe(set(R("banned"),null)),"gold"));
+  const all=[...rosterKeys(),...Object.keys(players).filter(k=>!roster[k])];
+  return h("details",{className:"card",k:"people"},h("summary",{},"People"),h("p",{textContent:"Reset frees a name so it can be picked again. The score is kept."}),
+    all.map(k=>{const p=person(k),r=roster[k];return h("div",{className:"row",k},avatar(p,34),h("span",{textContent:p.name+(r?.host?" (host)":!r?" (guest)":players[k]?" (joined)":" (not joined)")}),h("b",{},
+      r&&!players[k]&&h("label",{className:"btn small gold"},r.photo?"Change photo":"Add photo",h("input",{type:"file",accept:"image/*",hidden:true,onchange:e=>{const f=e.target.files[0];f&&square(f).then(d=>safe(set(R(`roster/${k}/photo`),d)),()=>toast("Couldn't read that photo"))}})),
+      players[k]&&btn("Reset",()=>safe(update(ref(db),{["players/"+k]:null,...freeHat(k)})),"small plain"),
+      r&&!r.host&&btn("Remove",async()=>{if(await ask(`Remove ${p.name} from the list?`,{ok:"Remove"}))safe(update(ref(db),{["roster/"+k]:null,["players/"+k]:null,["scores/"+k]:null,["frozen/"+k]:null,...freeHat(k)}))},"small")))}),
+    h("p",{textContent:"Names added here also become answer options. People who add themselves on the join page don't."}),
+    btn("Add a name",async()=>{const n=(await ask("Add a name",{input:"Name"})||"").slice(0,16);if(!n)return;if(keyOf(n))return toast("That name is already there");safe(set(push(R("roster")),{name:n}))},"green small"),
+    btn("Unban everyone",()=>safe(set(R("banned"),null)),"plain small"));
 }
+const square=async f=>{const b=await createImageBitmap(f),s=Math.min(b.width,b.height),c=document.createElement("canvas");c.width=c.height=240;c.getContext("2d").drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,240,240);return c.toDataURL("image/jpeg",.8)};
 
 /* ---------- chat ---------- */
+let seen=0;
+$("chat").ontoggle=()=>renderChat();
 $("chatForm").onsubmit=e=>{e.preventDefault();const text=$("chatText").value.trim();if(!text)return;$("chatText").value="";safe(set(push(R("chat")),{uid,pid:mode==="host"?"host":myKey,text,ts:serverTimestamp()}))};
 function renderChat(){
-  $("chatLog").replaceChildren(...Object.entries(chat).sort((a,b)=>a[1].ts-b[1].ts).slice(-60).map(([k,m])=>h("div",{className:"line"},players[m.pid]?avatar(players[m.pid].photo,26):null,h("span",{className:"txt"},h("b",{textContent:(players[m.pid]?.name||(m.pid==="host"?"Quiz master":"Guest"))+": "}),m.text),mode==="host"&&btn("Delete",()=>safe(remove(R("chat/"+k))),"small"))));
+  const all=Object.entries(chat).sort((a,b)=>a[1].ts-b[1].ts);
+  if($("chat").open)seen=Math.max(seen,...all.map(m=>m[1].ts));
+  const n=all.filter(m=>m[1].ts>seen).length;$("unread").textContent=n;$("unread").hidden=!n;
+  morph($("chatLog"),all.slice(-60).map(([k,m])=>h("div",{className:"line",k},players[m.pid]?avatar(players[m.pid],26):null,h("span",{className:"txt"},h("b",{textContent:(players[m.pid]?.name||(m.pid==="host"?"Quiz master":"Guest"))+": "}),m.text),mode==="host"&&btn("Delete",()=>safe(remove(R("chat/"+k))),"small plain"))));
   $("chatLog").scrollTop=$("chatLog").scrollHeight;
 }
 
 /* ---------- quiz master ---------- */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("xmasQuiz",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const loadQuiz=async()=>{const d=await idb();return new Promise(ok=>{const r=d.transaction("s").objectStore("s").get("quiz");r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})};
+const loadQuiz=async()=>{try{const d=await idb();return await new Promise(ok=>{const r=d.transaction("s").objectStore("s").get("quiz");r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})}catch{}};
 async function saveQuiz(){try{const d=await idb();d.transaction("s","readwrite").objectStore("s").put(quiz,"quiz")}catch{toast("Couldn't save here. Use Download backup.")}}
 const nid=()=>"q"+Math.random().toString(36).slice(2,10);
-const sample=()=>[{title:"Example round: multiple choice",questions:[{id:nid(),type:"mc",text:"Which of these is one of Santa's reindeer?",choices:["Comet","Rocket","Biscuit","Sparkle"],correct:"1"}]},
- {title:"Example round: who is it?",questions:[{id:nid(),type:"players",text:"Who is most likely to eat all the mince pies?",correct:""}]},
- {title:"Example round: match two people",questions:[{id:nid(),type:"match",text:"Which two people go with this picture?",correct:""}]}];
+async function readQuizFile(e){try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(r=>Array.isArray(r.questions)))throw 0;quiz=d;await saveQuiz();toast(`Loaded ${d.length} rounds`);if($("editor").childElementCount)renderEditor();render()}catch(err){console.error(err);toast("That isn't a quiz file")}}
+const fileBtn=(text,cls)=>h("label",{className:"btn "+cls},text,h("input",{type:"file",accept:".json,application/json",hidden:true,onchange:readQuizFile}));
 
+const newRoster=()=>Object.fromEntries(NAMES.map((name,o)=>[name.toLowerCase(),{name,o,host:name===HOST||null,photo:roster[keyOf(name)]?.photo||null}]));
+const oldNames=()=>NAMES.some(n=>!keyOf(n));
+async function setupNames(){if(await ask("Set up the name list?",{text:`This sets the list to ${NAMES.join(", ")}. It clears anyone who has joined, and all scores.`,ok:"Set up"}))
+  safe(update(ref(db),{roster:newRoster(),players:null,scores:null,answers:null,hats:null,frozen:null,state:{phase:"lobby"}}))}
+
+function setMode(m){mode=m;try{sessionStorage.quizMode=m}catch{}watched=null;render();renderChat()}
+async function enterHost(){quiz=await loadQuiz()||[];if(!(await get(R("roster"))).val())await set(R("roster"),newRoster());setMode("host")}
 $("hostBtn").onclick=async()=>{
   if(!uid)return toast("Still connecting, try again");
-  const code=prompt("Quiz master passcode");if(!code)return;
+  const code=await ask("Quiz master",{input:"Passcode",type:"password",ok:"Enter"});if(!code)return;
   try{await set(R("admins/"+uid),code)}catch{return toast("Wrong passcode (or the database rules aren't published)")}
-  quiz=await loadQuiz()||sample();mode="host";
-  if(!(await get(R("roster"))).val())await set(R("roster"),Object.fromEntries(["Orkid","Bruk","Huseyin","Keinan","Harvey"].map((name,i)=>["p"+i,i?{name}:{name,host:true}])));
-  watched=null;render();renderChat()};
-$("screenBtn").onclick=()=>{mode="screen";render()};
+  safe(enterHost())};
+$("screenBtn").onclick=()=>{setMode("screen");document.documentElement.requestFullscreen?.().catch(()=>{})};
 
 function watchAnswers(){
   const q=state.qid||"",w=[q,mode,myKey].join();
@@ -260,119 +452,165 @@ function watchAnswers(){
   stopAns?.();stopMine?.();stopAns=stopMine=null;answers={};mine=null;picks=[];
   if(!q||!uid)return;
   if(mode==="host")stopAns=onValue(R("answers/"+q),s=>{answers=s.val()||{};render()});
-  else if(myKey)stopMine=onValue(R(`answers/${q}/${myKey}`),s=>{mine=s.val();picks=[];render()});
+  else if(mode==="home"&&myKey)stopMine=onValue(R(`answers/${q}/${myKey}`),s=>{mine=s.val();if(!mine)draft="";picks=[];render()});
 }
 const findQ=()=>{for(const [r,round] of (quiz||[]).entries()){const i=round.questions.findIndex(q=>q.id===state.qid);if(i>=0)return{r,i,round,q:round.questions[i]}}};
 let override={};
+/* Votes per person, and everyone level with or above second place. */
+function tallyUp(a){const t={};for(const id in players)for(const k of String(a[id]||"").split(",").filter(Boolean))t[k]=(t[k]||0)+1;
+  const v=Object.values(t).sort((x,y)=>y-x),bar=v[1]??v[0];return{tally:t,top:Object.keys(t).filter(k=>t[k]>=bar).sort().join(",")}}
 function correctFor(q){
   if(q.id in override)return override[q.id];
   if(q.type==="numbers")return q.items.map(x=>x.a).join(",");
+  if(q.type==="songs")return q.items.map(x=>keyOf(x.a)||"").join(",");
   if(q.type==="text")return q.correct||"";
   if(q.type==="mc")return String((+q.correct||1)-1);
-  if(q.type==="rather")return answers[keyOf(q.subject)]||"";
+  if(q.type==="vote")return tallyUp(answers).top;
   return String(q.correct||"").split(",").map(keyOf).filter(Boolean).sort().join(",");
 }
 const setState=s=>safe(set(R("state"),s));
-function openQ(r,i){const round=quiz[r],q=round.questions[i];delete override[q.id];
-  if(q.type==="numbers"&&!q.items?.length)return toast("Add the number questions first");
-  if(q.type==="rather"&&!keyOf(q.subject))return toast("Set whose question this is");
-  safe(remove(R("answers/"+q.id)).then(()=>set(R("state"),{phase:"open",qid:q.id,round:round.title,num:i+1,total:round.questions.length,type:q.type,text:q.text||"",subject:q.subject||null,
-    choices:listy(q.type)?q.choices:null,items:q.type==="numbers"?[q.items[0].q]:null,img:q.img||null})))}
-function startRound(r){if(!quiz[r].questions.length)return toast("That round has no questions");setState({phase:"intro",round:quiz[r].title,r})}
-async function reveal(){
-  const f=findQ();if(!f)return;const t=f.q.type;
+const itemFor=x=>({q:x.q,img:x.img||null});
+function openQ(r,i){
+  const round=quiz[r],q=round.questions[i],page=isPage(q.type);
+  if(page&&!q.items?.length)return toast("Add the questions for this round first");
+  if(q.type==="songs"){const bad=q.items.findIndex(x=>!keyOf(x.a));if(bad>=0)return toast(`Song ${bad+1} needs a name from the list`)}
+  if(q.type==="match"&&correctFor(q).split(",").filter(Boolean).length!==2)toast("Check the two correct names for this one before you show the answer");
+  const u={["answers/"+q.id]:null,state:{phase:"open",qid:q.id,round:round.title,num:i+1,total:round.questions.length,type:q.type,text:q.text||"",
+    choices:q.type==="mc"?q.choices:null,items:page?[itemFor(q.items[0])]:null,n:page?q.items.length:null,
+    opts:q.type==="songs"?rosterKeys().filter(k=>q.items.some(x=>keyOf(x.a)===k)):null,img:q.img||null}};
+  for(const id in scores)if(scores[id][q.id])u[`scores/${id}/${q.id}`]=null;
+  safe(update(ref(db),u))}
+function startRound(r){const q=quiz[r].questions[0];if(!q)return toast("That round has no questions");setState({phase:"intro",round:quiz[r].title,how:HOW[q.type]||"",r})}
+async function reveal(step=1){
+  const f=findQ();if(!f)return;const t=f.q.type,page=isPage(t);
   try{const a=(await get(R("answers/"+state.qid))).val()||{};answers=a;
-    let c=correctFor(f.q);if(t==="numbers")c=c.split(",").slice(0,state.items.length).join(",");
-    if(!c)return toast(t==="rather"?"They haven't answered. Tap their answer below.":"Tap the correct answer below first");
-    const u={"state/phase":"reveal","state/correct":c},sub=t==="rather"?keyOf(f.q.subject):null;
-    for(const id in players)u[`scores/${id}/${state.qid}`]=id===sub?null:points(t,a[id],c)||null;
-    await update(ref(db),u)}catch(e){console.error(e);toast("Couldn't reveal")}
+    let c=correctFor(f.q);const u={"state/phase":"reveal"};
+    if(page){const n=Math.min(state.n,(state.shown||0)+step);c=c.split(",").slice(0,n).join(",");u["state/shown"]=n}
+    if(t==="vote")u["state/tally"]=tallyUp(a).tally;
+    if(!c)return toast(t==="vote"?"Nobody has answered yet":"Tap the correct answer below first");
+    if(t==="match"&&c.split(",").length!==2)return toast("Tap both correct people below first");
+    u["state/correct"]=c;
+    for(const id in players)u[`scores/${id}/${state.qid}`]=points(t,a[id],c)||null;
+    await update(ref(db),u)}catch(e){console.error(e);toast("Couldn't show the answer")}
 }
+/* The one button the host needs: it always does the next thing. */
+function nextStep(f){
+  const s=state,page=isPage(s.type);
+  if(!quiz.length)return null;
+  if(s.phase==="lobby")return["Start "+quiz[0].title,()=>startRound(0)];
+  if(s.phase==="intro")return quiz[s.r]&&["Show question 1",()=>openQ(s.r,0)];
+  if(!f)return null;
+  if(s.phase==="open"){const k=(s.items||[]).length;
+    if(page&&k<f.q.items.length)return[`Show question ${k+1} of ${f.q.items.length}`,()=>safe(set(R("state/items/"+k),itemFor(f.q.items[k])))];
+    return["Lock in answers",()=>safe(update(R("state"),{phase:"closing",lockAt:Math.round(now())+5000})),"red"]}
+  if(s.phase==="closing")return["Locking...",null];
+  if(s.phase==="locked")return[page?"Reveal answer 1":"Show the answer",()=>reveal(),"gold"];
+  if(page&&s.shown<s.n)return[`Reveal answer ${s.shown+1} of ${s.n}`,()=>reveal(),"gold"];
+  if(f.i<f.round.questions.length-1)return[`Next question (${f.i+2} of ${f.round.questions.length})`,()=>openQ(f.r,f.i+1)];
+  if(f.r<quiz.length-1)return s.board?["Start "+quiz[f.r+1].title,()=>startRound(f.r+1)]:["Show leaderboard",()=>safe(set(R("state/board"),true)),"gold"];
+  return["Show final results",()=>setState({phase:"final"}),"gold"];
+}
+let lastTap=0;const guard=fn=>()=>{if(Date.now()-lastTap<700)return;lastTap=Date.now();fn()};
 function renderHost(){
-  if($("editor").childElementCount){$("host").replaceChildren();return}
-  const s=state,f=findQ(),out=[];
-  out.push(h("div",{className:"card"},h("h2",{textContent:"Quiz master"}),
-    btn(s.board?"Hide leaderboard":"Show leaderboard",()=>safe(set(R("state/board"),!s.board)),"gold"),
-    btn(settings.chatOff?"Turn chat on":"Turn chat off",()=>safe(set(R("settings/chatOff"),!settings.chatOff)),"gold"),
-    btn("Edit questions",()=>{renderEditor();renderHost()},"green"),
-    btn("Lobby",()=>setState({phase:"lobby"}),"green"),
-    btn("Final results",()=>setState({phase:"final"}),"green"),
-    btn("New game",()=>{if(confirm("Delete all joined players, scores and chat? The name list stays."))safe(update(ref(db),{players:null,answers:null,scores:null,chat:null,frozen:null,banned:null,state:{phase:"lobby"}}))}),
-    h("p",{textContent:`${Object.keys(players).length} players joined`})));
-  if(s.phase==="intro"&&quiz[s.r])out.push(h("div",{className:"card"},h("h3",{textContent:s.round+" is ready"}),btn("Start question 1",()=>openQ(s.r,0),"green")));
+  if($("editor").childElementCount){morph($("host"));return}
+  const s=state,f=findQ(),out=[],stale=!quiz.length||quiz.some(r=>r.questions.some(q=>!HOW[q.type]));
+  if(oldNames()||stale)out.push(h("div",{className:"card",k:"setup"},h("h2",{textContent:"Before you start"}),
+    oldNames()&&h("p",{},"The name list needs updating.",h("br"),btn("Set up names",setupNames,"green")),
+    stale&&h("p",{},"Load the new questions file on this device.",h("br"),fileBtn("Load questions","green"))));
   if(f&&["open","closing","locked","reveal"].includes(s.phase)){
-    const q=f.q,c=correctFor(q),sub=q.type==="rather"?keyOf(q.subject):null,ids=Object.keys(players).filter(id=>id!==sub);
-    const card=h("div",{className:"card"},h("small",{textContent:`${f.round.title}, question ${f.i+1} of ${f.round.questions.length} (${s.phase})`}),
-      h("h3",{textContent:q.type==="rather"?`${q.subject}: would you rather...`:q.text}),q.img&&h("img",{className:"pic",src:q.img,alt:""}));
-    if(q.type==="numbers")card.append(...q.items.slice(0,(s.items||[]).length).map((x,i)=>h("p",{textContent:`${i+1}. ${x.q} (answer ${x.a})`})));
+    const q=f.q,page=isPage(q.type),c=correctFor(q),ids=Object.keys(players);
+    const card=h("div",{className:"card",k:"q"+q.id},h("div",{className:"eyebrow",textContent:`${f.round.title}${page?"":` · Question ${f.i+1} of ${f.round.questions.length}`} · ${({open:"open",closing:"locking",locked:"locked",reveal:"answer shown"})[s.phase]}`}),
+      h("h3",{textContent:q.text}),q.img&&h("img",{className:"pic",src:q.img,alt:"",style:"max-height:24vh"}));
+    if(page)card.append(...q.items.map((x,i)=>h("div",{className:"row",style:i<(s.items||[]).length?"":"opacity:.45"},h("span",{style:"flex:1",textContent:`${i+1}. ${x.q}`}),h("b",{textContent:x.a+(i<(s.shown||0)?" (shown)":"")}))));
     else if(q.type==="text")card.append(h("p",{textContent:"Accepted: "+c.split("|").join(" / ")}));
+    else if(q.type==="vote")card.append(h("p",{textContent:c?"Top so far: "+label(s,c):"No votes yet"}));
     else{
       const need=q.type==="match"?2:1,cur=c.split(",");
-      card.append(h("p",{textContent:(sub?`${q.subject}'s answer`:"Correct answer")+" (tap to change; keep this screen private)"}),
-        h("div",{className:"opts"},choicesFor(s).map(o=>btn(o.label,()=>{let n=cur.filter(Boolean);n=need===1?[o.key]:n.includes(o.key)?n.filter(k=>k!==o.key):[...n,o.key].slice(-2);override[q.id]=n.sort().join(",");if(s.phase==="reveal")reveal();else render()},cur.includes(o.key)?"right":""))));
+      card.append(h("details",{k:"fix"},h("summary",{textContent:"Correct answer (private)"}),h("p",{textContent:"Tap to change it."}),
+        h("div",{className:"opts chips"},choicesFor(s).map(o=>btn(o.label,()=>{let n=cur.filter(Boolean);n=need===1?[o.key]:n.includes(o.key)?n.filter(k=>k!==o.key):[...n,o.key].slice(-2);override[q.id]=n.sort().join(",");if(s.phase==="reveal"&&n.length===need)reveal();else render()},cur.includes(o.key)?"right":"")))));
     }
-    card.append(s.phase==="closing"?h("div",{className:"count",id:"count"}):"",
-      h("p",{textContent:`${ids.filter(id=>answers[id]).length} of ${ids.length} answered`}),
-      ...ids.map(id=>h("div",{className:"row"},h("span",{textContent:players[id].name}),h("b",{textContent:answers[id]?label(s,answers[id])+(q.type==="text"?(points("text",answers[id],c)?" (right)":" (wrong)"):""):"waiting"}))));
-    if(q.type==="numbers"&&s.phase==="open"&&s.items.length<q.items.length)card.append(btn("Next question",()=>safe(set(R("state/items"),q.items.slice(0,s.items.length+1).map(x=>x.q))),"green"));
-    if(s.phase==="open")card.append(btn("Lock in answers",()=>safe(update(R("state"),{phase:"closing",lockAt:Math.round(now())+5000}))));
-    if(s.phase!=="reveal")card.append(btn("Show answers",reveal,"gold"));
-    if(f.i>0)card.append(btn("Previous question",()=>openQ(f.r,f.i-1),"green"));
-    if(f.i<f.round.questions.length-1)card.append(btn("Next question",()=>openQ(f.r,f.i+1),"green"));
+    if(s.phase==="closing")card.append(h("div",{className:"count",k:"count",textContent:left()}));
+    const full=id=>answers[id]&&(!page||answers[id].split(",").filter(Boolean).length>=(s.items||[]).length);
+    card.append(h("h3",{textContent:`${ids.filter(full).length} of ${ids.length} answered`}),
+      ...ids.map(id=>h("div",{className:"row",k:id},h("span",{textContent:players[id].name}),h("b",{style:"max-width:70%",textContent:answers[id]?label(s,answers[id])+(q.type==="text"?(points("text",answers[id],c)?" (right)":" (wrong)"):""):"waiting"}))),
+      h("div",{},s.phase==="locked"&&btn("Reopen answers",()=>safe(update(R("state"),{phase:"open",lockAt:null})),"plain small"),
+        page&&["locked","reveal"].includes(s.phase)&&(s.shown||0)<s.n&&btn("Reveal all",()=>reveal(99),"plain small"),
+        btn("Ask again",async()=>{if(await ask("Ask this again?",{text:"Everyone's answers and points for it are cleared."}))openQ(f.r,f.i)},"plain small"),
+        f.i>0&&btn("Previous question",async()=>{if(await ask("Go back a question?",{text:"Answers and points for that question are cleared."}))openQ(f.r,f.i-1)},"plain small"),
+        f.i<f.round.questions.length-1&&btn("Skip",()=>openQ(f.r,f.i+1),"plain small")));
     out.push(card);
   }
-  out.push(h("div",{className:"card"},h("h2",{textContent:"Choose a round"}),quiz.map((r,i)=>h("div",{className:"row"},h("span",{textContent:`${r.title} (${r.questions.length})`}),h("b",{},btn("Start",()=>startRound(i),"green"))))),peoplePanel());
-  $("host").replaceChildren(...out);tick();
+  out.push(h("div",{className:"card",k:"rounds"},h("h2",{textContent:"Quiz master"}),h("p",{textContent:`${Object.keys(players).length} players joined. The button at the bottom always does the next step.`}),
+    quiz.map((r,i)=>h("div",{className:"row"},h("span",{style:"flex:1",textContent:r.title}),h("b",{},btn("Start",()=>startRound(i),"green small")))),
+    h("div",{style:"margin-top:12px"},btn(s.board?"Hide leaderboard":"Show leaderboard",()=>safe(set(R("state/board"),!s.board)),"gold small"),
+    btn("Edit questions",()=>{renderEditor();renderHost();scrollTo(0,0)},"green small"),
+    btn("Lobby",()=>setState({phase:"lobby"}),"plain small"),btn("Final results",()=>setState({phase:"final"}),"plain small"),
+    btn(settings.chatOff?"Turn chat on":"Turn chat off",()=>safe(set(R("settings/chatOff"),!settings.chatOff)),"plain small"),
+    btn("New game",async()=>{if(await ask("Start a new game?",{text:"This clears everyone who has joined, all scores and the chat. The name list stays.",ok:"New game"}))safe(update(ref(db),{players:null,answers:null,scores:null,chat:null,frozen:null,banned:null,hats:null,state:{phase:"lobby"}}))},"small"),
+    btn("Leave quiz master",()=>setMode("home"),"plain small"))),peoplePanel());
+  const n=nextStep(f);
+  if(n){const b=btn(n[0],n[1]&&guard(n[1]),"big "+(n[2]||"green"));b.disabled=!n[1];out.push(h("div",{className:"next",k:"next"},b))}
+  morph($("host"),out);
 }
 
 /* ---------- question editor (stays on this device) ---------- */
+const TYPES=[["mc","Multiple choice"],["text","Typed answer"],["match","Pick two people (right answer)"],["vote","Pick two people (most popular wins)"],["players","Guess who (pick one person)"],["numbers","Number round (all on one page)"],["songs","Album covers (all on one page)"]];
 function renderEditor(){
   const field=(tag,value,fn,extra={})=>h(tag,{...extra,value:value??"",oninput:e=>{fn(e.target.value);saveQuiz()}});
   const again=()=>{saveQuiz();renderEditor()};
-  const close=()=>{$("editor").replaceChildren();render()};
-  const file=h("input",{type:"file",accept:".json",onchange:async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(r=>Array.isArray(r.questions)))throw 0;quiz=d;again()}catch{toast("That isn't a quiz backup")}}});
+  const close=()=>{$("editor").replaceChildren();render();scrollTo(0,0)};
+  const picture=(o,size)=>[h("label",{className:"btn small gold"},o.img?"Change picture":"Add picture",h("input",{type:"file",accept:"image/*",hidden:true,onchange:e=>{const f=e.target.files[0];f&&shrink(f,size).then(d=>{o.img=d;again()},()=>toast("Couldn't read that picture"))}})),
+    o.img&&btn("Remove picture",()=>{delete o.img;again()},"small plain"),o.img&&h("img",{className:"pic",src:o.img,alt:"",style:"max-height:150px;display:block;margin:6px auto"})];
+  /* Files are matched to questions in name order, so 1.jpg goes to question 1. */
+  const bulk=r=>async e=>{const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),songs=r.questions.length===1&&r.questions[0].type==="songs",slots=songs?r.questions[0].items:r.questions;
+    if(!files.length)return;let n=0;
+    for(const f of files.slice(0,slots.length))try{slots[n].img=await shrink(f,songs?560:800);n++}catch{toast(`Couldn't read ${f.name}`);break}
+    again();if(n===Math.min(files.length,slots.length))toast(files.length===slots.length?`Added ${n} pictures`:`Added ${n} pictures. This round has ${slots.length} questions, and you chose ${files.length}.`)};
   $("editor").replaceChildren(h("div",{className:"card"},h("h2",{textContent:"Edit questions"}),
     h("p",{textContent:"Saved in this browser only. Download a backup when you finish."}),
-    btn("Done",close,"green"),btn("Download backup",()=>h("a",{href:URL.createObjectURL(new Blob([JSON.stringify(quiz)],{type:"application/json"})),download:"xmas-quiz-questions.json"}).click(),"gold"),
-    h("p",{textContent:"Load a backup:"}),file,
-    quiz.map((r,ri)=>h("div",{className:"q"},h("h3",{textContent:"Round "+(ri+1)}),field("input",r.title,v=>r.title=v),
+    btn("Done",close,"green"),btn("Download backup",()=>h("a",{href:URL.createObjectURL(new Blob([JSON.stringify(quiz)],{type:"application/json"})),download:"xmas-quiz-questions.json"}).click(),"gold"),fileBtn("Load a backup","plain"),
+    quiz.map((r,ri)=>h("details",{className:"q",open:openRounds.has(r),ontoggle:e=>openRounds[e.target.open?"add":"delete"](r)},h("summary",{textContent:r.title||"Round "+(ri+1)}),field("input",r.title,v=>r.title=v),
+      r.questions.some(q=>["match","vote","players","songs"].includes(q.type))&&h("div",{},h("label",{className:"btn green small"},"Add all pictures at once",h("input",{type:"file",accept:"image/*",multiple:true,hidden:true,onchange:bulk(r)})),h("br"),h("small",{textContent:"Name the files 1, 2, 3 and so on, so they land in the right order."})),
       r.questions.map((q,qi)=>{
-        const type=h("select",{onchange:e=>{q.type=e.target.value;q.correct="";q.choices=q.type==="mc"?["","","",""]:q.type==="rather"?["",""]:null;q.items=q.type==="numbers"?[]:null;again()}},
-          [["mc","Multiple choice"],["text","Typed answer"],["numbers","Number round (all on one page)"],["players","Guess who (pick one person)"],["match","Pick two people"],["rather","Would you rather"]].map(([v,t])=>h("option",{value:v,textContent:t})));type.value=q.type;
+        const type=h("select",{onchange:e=>{q.type=e.target.value;q.correct="";q.choices=q.type==="mc"?["","","",""]:null;q.items=q.type==="numbers"?[]:q.type==="songs"?[{q:"Song 1",a:""}]:null;again()}},TYPES.map(([v,t])=>h("option",{value:v,textContent:t})));type.value=q.type;
         const lines=(rows,ph,val,fn)=>field("textarea",val,fn,{rows,placeholder:ph});
         const clean=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
         let extra;
         if(q.type==="numbers")extra=lines(10,"One per line:  question | answer",(q.items||[]).map(x=>`${x.q} | ${x.a}`).join("\n"),v=>q.items=clean(v).map(l=>{const [a,b]=l.split("|");return{q:a.trim(),a:(b||"").trim()}}));
+        else if(q.type==="songs")extra=[q.items.map((x,i)=>{const who=h("select",{onchange:e=>{x.a=e.target.value;saveQuiz()}},["",...rosterKeys().map(k=>roster[k].name)].map(n=>h("option",{value:n,textContent:n||"Whose song?"})));who.value=x.a;
+          return h("div",{className:"q"},field("input",x.q,v=>x.q=v,{placeholder:"Song title, or just Song "+(i+1)}),who,picture(x,560),btn("Delete song",()=>{q.items.splice(i,1);again()},"small plain"))}),btn("Add song",()=>{q.items.push({q:"Song "+(q.items.length+1),a:""});again()},"small green")];
         else if(q.type==="mc")extra=[lines(4,"One choice per line",(q.choices||[]).join("\n"),v=>q.choices=clean(v)),h("small",{textContent:"Number of the correct choice"}),field("input",q.correct,v=>q.correct=v,{type:"number",min:1})];
-        else if(q.type==="rather")extra=[field("input",q.subject,v=>q.subject=v,{placeholder:"Whose question is it?"}),lines(2,"Two options, one per line",(q.choices||[]).join("\n"),v=>q.choices=clean(v))];
-        else extra=field("input",q.correct,v=>q.correct=v,{placeholder:q.type==="text"?"Accepted answers, separated by |":q.type==="match"?"Correct names, e.g. Bruk, Harvey":"Correct name (or tap on the night)"});
+        else if(q.type!=="vote")extra=field("input",q.correct,v=>q.correct=v,{placeholder:q.type==="text"?"Accepted answers, separated by |":q.type==="match"?"Correct names, e.g. Bruk, Harvey":"Correct name (or tap on the night)"});
         return h("div",{className:"q"},h("b",{textContent:"Question "+(qi+1)}),type,field("textarea",q.text,v=>q.text=v,{placeholder:"Question"}),extra,
-          h("small",{textContent:"Picture (optional)"}),h("input",{type:"file",accept:"image/*",onchange:e=>shrink(e.target.files[0],800).then(d=>{q.img=d;again()},()=>toast("Couldn't read that picture"))}),
-          q.img&&[h("img",{className:"pic",src:q.img}),btn("Remove picture",()=>{delete q.img;again()},"small")],
-          btn("Delete question",()=>{if(confirm("Delete this question?")){r.questions.splice(qi,1);again()}},"small"))}),
+          !isPage(q.type)&&picture(q,800),
+          btn("Delete question",async()=>{if(await ask("Delete this question?",{ok:"Delete"})){r.questions.splice(qi,1);again()}},"small plain"))}),
       btn("Add question",()=>{r.questions.push({id:nid(),type:"mc",text:"",choices:["","","",""],correct:"1"});again()},"small green"),
-      btn("Delete round",()=>{if(confirm("Delete this round?")){quiz.splice(ri,1);again()}},"small"))),
+      btn("Delete round",async()=>{if(await ask("Delete this round?",{ok:"Delete"})){quiz.splice(ri,1);again()}},"small"))),
     btn("Add round",()=>{quiz.push({title:"New round",questions:[]});again()},"green"),btn("Done",close,"green")));
 }
+const openRounds=new Set();
 
-/* ---------- live data ---------- */
-let locking=false;
-function tick(){
+const QR='<svg class="qr" viewBox="0 0 33 33"><path class="qrline" stroke="#000" d="M2 2.5h7m2 0h4m1 0h1m1 0h5m1 0h7m-29 1h1m5 0h1m1 0h2m1 0h3m1 0h2m1 0h2m2 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m3 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h3m4 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h7m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m7 0h2m1 0h1m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m2 0h1m4 0h4m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h3m3 0h1m1 0h1m6 0h1m2 0h1m-26 1h4m3 0h1m1 0h3m2 0h1m3 0h3m2 0h1m2 0h1m-28 1h2m2 0h4m2 0h2m1 0h1m2 0h1m2 0h5m1 0h3m-27 1h3m2 0h3m1 0h1m1 0h3m1 0h3m1 0h1m1 0h2m2 0h1m-25 1h1m1 0h2m3 0h1m3 0h7m1 0h1m2 0h1m1 0h2m-28 1h2m5 0h3m3 0h1m1 0h1m3 0h1m1 0h1m2 0h1m2 0h1m-28 1h1m2 0h1m1 0h1m1 0h2m3 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h2m-26 1h1m1 0h1m1 0h2m1 0h3m2 0h7m1 0h3m1 0h1m-25 1h5m1 0h1m1 0h2m4 0h1m4 0h1m2 0h1m1 0h2m-28 1h1m1 0h1m3 0h3m2 0h2m2 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m3 0h4m2 0h2m2 0h1m3 0h1m8 0h2m-28 1h1m2 0h1m2 0h2m3 0h4m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m-28 1h1m1 0h1m2 0h4m1 0h3m1 0h1m2 0h1m1 0h6m-17 1h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m1 0h3m-29 1h7m2 0h5m5 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h1m1 0h1m4 0h3m1 0h1m3 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h1m2 0h3m2 0h2m2 0h1m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h2m4 0h3m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h1m1 0h1m4 0h4m1 0h1m1 0h1m2 0h1m-28 1h7m1 0h4m1 0h1m3 0h1m1 0h2m2 0h1m3 0h2"/></svg>';
+
+/* ---------- connection ---------- */
+let locking=false,lapsed=0;
+setInterval(()=>{
   if(state.phase!=="closing")return;
-  const left=Math.ceil((state.lockAt-now())/1000);
-  document.querySelectorAll(".count").forEach(e=>e.textContent=Math.min(5,Math.max(0,left)));
-  if(left<=0){
-    if(mode==="host"){if(!locking){locking=true;safe(set(R("state/phase"),"locked")).finally(()=>locking=false)}}
-    else document.querySelectorAll("#stage .opts button").forEach(b=>b.disabled=true);
-  }
-}
-setInterval(tick,200);
-signInAnonymously(getAuth(app)).then(({user})=>{
+  document.querySelectorAll(".count").forEach(e=>e.textContent=left());
+  if(now()<state.lockAt)return;
+  if(lapsed!==state.lockAt){lapsed=state.lockAt;render()}
+  if(mode==="host"&&!locking){locking=true;safe(set(R("state/phase"),"locked")).finally(()=>locking=false)}
+},200);
+signInAnonymously(getAuth(app)).then(async({user})=>{
   uid=user.uid;
-  const live=(path,fn)=>onValue(R(path),s=>{fn(s.val());watchAnswers();render();renderChat()},()=>toast("Can't read the quiz. Check the database rules."));
+  const live=(path,fn)=>onValue(R(path),s=>{fn(s.val());render()},()=>toast("Can't read the quiz. Check the database rules."));
   onValue(R(".info/serverTimeOffset"),s=>offset=s.val()||0);
-  live("roster",v=>roster=v||{});live("players",v=>players=v||{});live("state",v=>state=v||{phase:"lobby"});live("scores",v=>scores=v||{});
-  live("chat",v=>chat=v||{});live("frozen",v=>frozen=v||{});live("settings",v=>settings=v||{});live("banned/"+uid,v=>banned=!!v);
+  live("roster",v=>roster=v||{});live("players",v=>{players=v||{};renderChat()});live("scores",v=>scores=v||{});
+  live("state",v=>{const old=state;state=v||{phase:"lobby"};effect=stateChanged(old,state)});
+  live("chat",v=>{chat=v||{};renderChat()});live("frozen",v=>frozen=v||{});live("settings",v=>settings=v||{});live("banned/"+uid,v=>banned=!!v);
+  let m;try{m=sessionStorage.quizMode}catch{}
+  if(m==="screen")setMode("screen");
+  else if(m==="host"&&(await get(R("admins/"+uid))).exists())enterHost();
 }).catch(e=>{console.error(e);toast("Couldn't connect. Is Anonymous sign-in switched on in Firebase?")});
 </script>
 </body>
